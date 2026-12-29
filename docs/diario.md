@@ -26,3 +26,4 @@
 - Nome digitado direto no cartão das pessoas juntado no `main` (125 testes). Em ajuste em `../jogo_ludo-telas`: lembrar a última montagem da partida.
 - Checker devolveu o plano com 13 correções de coerência. Ordem: juntar Onda 0, última montagem, piloto e auditoria das regras; depois o planner aplica as correções e o checker reconfere só elas.
 - Tela cheia: o piloto escondeu as barras do sistema na partida. Adotado, por ser um jogo; mostrar ao usuário no tablet para confirmar.
+- Última montagem da partida lembrada (`ludo3d.montagem`), juntada no `main`.
