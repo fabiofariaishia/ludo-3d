@@ -4,6 +4,7 @@ import { criarEfeitos } from '../efeitos';
 import { peoesParaVencer } from '../engine/motor';
 import { guardarPosicao, retirarPosicao } from '../musica/continuacao';
 import { criarMusica } from '../musica/tocador';
+import { ligarVoltar } from '../plataforma/voltar';
 import { Cena } from '../scene/cena';
 import { urlDaPartida, URL_RETOMAR } from '../shared/config';
 import { apagarPartida, salvarPartida } from '../shared/retomada';
@@ -88,6 +89,7 @@ async function iniciar(): Promise<void> {
     acao();
   };
   const sairParaMenu = comToque(() => location.replace('index.html'));
+  let terminou = estado.fase === 'fim';
   const partida = new Partida(
     estado,
     emOrdem,
@@ -96,6 +98,7 @@ async function iniciar(): Promise<void> {
     efeitos,
     (e) => {
       if (e.fase !== 'fim') return void salvarPartida(config, e);
+      terminou = true;
       apagarPartida();
       musica.abaixar(true);
     },
@@ -120,17 +123,22 @@ async function iniciar(): Promise<void> {
     if (!gestos.bloqueado(performance.now())) partida.lancar();
   });
   hud.botaoVista.addEventListener('click', comToque(() => void cena.vistaPadrao()));
-  hud.botaoSair.addEventListener(
-    'click',
-    comToque(() =>
-      hud.abrirJanela({
-        titulo: 'Sair da partida?',
-        texto: 'Ela fica salva para você continuar depois.',
-        principal: ['Continuar jogando', comToque(() => hud.fecharJanela())],
-        outro: ['Sair', sairParaMenu],
-      }),
-    ),
+  const perguntarSaida = comToque(() =>
+    hud.abrirJanela({
+      titulo: 'Sair da partida?',
+      texto: 'Ela fica salva para você continuar depois.',
+      principal: ['Continuar jogando', comToque(() => hud.fecharJanela())],
+      outro: ['Sair', sairParaMenu],
+    }),
   );
+  hud.botaoSair.addEventListener('click', perguntarSaida);
+  // fecha o que estiver aberto; sem nada aberto, pergunta antes de sair
+  ligarVoltar()(() => {
+    if (!document.getElementById('som-painel')!.hidden) document.getElementById('som-mais')!.click();
+    else if (terminou) sairParaMenu();
+    else if (hud.janelaAberta) hud.fecharJanela();
+    else perguntarSaida();
+  });
 
   // um dedo gira a câmera ou toca; dois aproximam e deslocam
   canvas.addEventListener('pointerdown', (e) => {

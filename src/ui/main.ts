@@ -1,5 +1,6 @@
 import './estilo/base.css';
 import './estilo/telas.css';
+import { ligarVoltar } from '../plataforma/voltar';
 import { aplicarMovimento, type Tela } from './contexto';
 import { ligarSomDosBotoes } from './toque';
 import { telaAjustes } from './telas/ajustes';
@@ -21,16 +22,22 @@ const ROTAS: Record<string, () => Tela> = {
 
 const app = document.getElementById('app')!;
 let atual: Tela | undefined;
+let largarVoltar: (() => void) | undefined;
 
 function navegar(): void {
   document.querySelectorAll('dialog').forEach((d) => d.remove());
   atual?.destruir?.();
-  atual = (ROTAS[window.location.hash] ?? telaInicio)();
+  largarVoltar?.();
+  const criar = ROTAS[window.location.hash] ?? telaInicio;
+  // no início ninguém atende, e o app só vai para segundo plano
+  largarVoltar = criar === telaInicio ? undefined : aoVoltar(() => (window.location.hash = '#/'));
+  atual = criar();
   app.replaceChildren(atual.el);
   window.scrollTo(0, 0);
 }
 
 aplicarMovimento();
+const aoVoltar = ligarVoltar();
 const sons = ligarSomDosBotoes();
 window.addEventListener('hashchange', navegar);
 navegar();

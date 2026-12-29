@@ -119,6 +119,10 @@ export class Hud {
     obter('janela').hidden = true;
   }
 
+  get janelaAberta(): boolean {
+    return !obter('janela').hidden;
+  }
+
   /** Retângulo da tela que sobra para o tabuleiro. */
   areaLivre(largura: number, altura: number) {
     const jogadores = obter('jogadores').getBoundingClientRect();
