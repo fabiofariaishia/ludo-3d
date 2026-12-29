@@ -112,3 +112,12 @@ O desenho é sólido e os before de código estão corretos. O problema é de co
 - `jogo.html` e `index.html` são páginas separadas: ajustes globais como `data-reduzir` precisam ser aplicados em cada uma — `src/ui/main.ts:32`, `src/ui/estilo/base.css:103`
 - A troca de página remove os ouvintes nativos do Capacitor — `BridgeWebViewClient.java:62-64`
 - `duracaoMs` precisa acompanhar a velocidade para o som do dado bater com os quiques — `src/efeitos/tipos.ts:11-12`
+
+# 2º ciclo (29/12/2026)
+
+Três correções de texto, aplicadas no plano: `tests/regras/conducao.test.ts` na Onda 2, `terminou` no Item 9.4 e a dependência do cenário 4 na Onda 7. As 13 do primeiro ciclo foram atendidas.
+
+## Conhecimento durável candidato
+- `Partida` é construída em três lugares: `src/partida/main.ts`, `tests/partida/partida.test.ts` e `tests/regras/conducao.test.ts`. Mudar o construtor ou a HUD exige ajustar os três.
+- `appStateChange` avisa "inativo" em `onStop`, não em `onPause`: perder só o foco não pausa a partida.
+- A tela acesa é um sinal da janela do Android: quem liga precisa desligar, inclusive na página seguinte.

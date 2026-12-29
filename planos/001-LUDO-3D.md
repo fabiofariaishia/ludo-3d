@@ -7,7 +7,7 @@
 | Nº de ondas | 10 (as ondas 1, 5, 6, 7 e 8 podem começar juntas) |
 | Alteração de schema | nenhuma; os formatos em `localStorage` não mudam |
 | Confiança geral | alta, com pendências separadas no fim |
-| Status | PLANEJANDO (falta o checker reconferir) |
+| Status | PRONTO (aguarda a aprovação do usuário) |
 
 - **Arquivo:** `./planos/001-LUDO-3D.md`
 - **Reescrito em:** 29/12/2026
@@ -33,6 +33,7 @@ Telas, partida 3D, Capacitor 8, sons, animações, zoom, salvar e retomar, sorte
 - 29/12/2026: Onda 0, piloto, telas, regras e música foram para o `main`.
 - 29/12/2026: plano reescrito só com o que falta. O usuário pediu o botão voltar imediatamente, e ele saiu das ondas.
 - 29/12/2026: na releitura, `tsc` sem erros e 344 testes passando em 157 s, com 4 workers e outra tarefa na máquina.
+- 29/12/2026: checker reconferiu e pediu 3 correções de texto, aplicadas como ele escreveu. As 13 anteriores estão atendidas, e os before conferem.
 
 ### Destino das 13 correções
 1. **Onda 0:** concluída, saiu do plano.
@@ -433,7 +434,7 @@ export function descreverJogada({ de, para, capturas }: Jogada): string {
   return cores.length ? `${acao} e captura ${cores.join(' e ')}` : acao;
 }
 ```
-Em `tests/partida/partida.test.ts`, acrescentar `oferecerPeoes` e `recolherPeoes` à HUD falsa e `pontoDoPeao` à cena falsa. A linha 71 passa a `(e) => (vencedor = e.vencedor ?? '')`. Testes novos: escolher por botão equivale a tocar no peão; peões juntos geram um botão.
+Em `tests/partida/partida.test.ts`, acrescentar `oferecerPeoes` e `recolherPeoes` à HUD falsa e `pontoDoPeao` à cena falsa. A linha 71 passa a `(e) => (vencedor = e.vencedor ?? '')`. Testes novos: escolher por botão equivale a tocar no peão; peões juntos geram um botão. Em `tests/regras/conducao.test.ts`, fazer os mesmos acréscimos à HUD e à cena falsas; na linha 79, `(v) => (venceu = v.cor)` passa a `(e) => (venceu = e.vencedor ?? '')`. As conferências do oráculo não mudam.
 
 #### Item 8 — Classificação · `src/partida/classificacao.ts` (novo) · Confiança: alta
 **Before:** o arquivo não existe. O componente espera `Colocado[]`, do primeiro ao último (`src/ui/componentes/resultado.ts:8-21`).
@@ -558,7 +559,7 @@ import { classificar } from './classificacao';
 **Before:**
 ```ts
   const sairParaMenu = comToque(() => location.replace('index.html'));
-  let terminou = false;
+  let terminou = estado.fase === 'fim';
 ```
 ```ts
     (vencedor) =>
@@ -587,7 +588,7 @@ import { classificar } from './classificacao';
     document.body.append(camada);
     camada.querySelector<HTMLElement>('.botao.verde')?.focus();
   };
-  let terminou = false;
+  let terminou = estado.fase === 'fim';
 ```
 ```ts
     (final) => {
@@ -1370,10 +1371,10 @@ flowchart LR
 
 ### Onda 2 — Partida — Estado: pendente · Confiança: alta
 - **Objetivo:** pausa, resultado, segundo plano, tela acesa e botões de peão.
-- **Arquivos:** `jogo.html`, `src/partida/**`, `src/ui/componentes/{pausa,resultado}.ts`, `src/ui/componentes/pausa-resultado.css`, `tests/partida/**` (exceto `geometria.test.ts`), `scripts/capturas-jogo.mjs`, `docs/piloto/**`, `docs/piloto.md`.
+- **Arquivos:** `jogo.html`, `src/partida/**`, `src/ui/componentes/{pausa,resultado}.ts`, `src/ui/componentes/pausa-resultado.css`, `tests/partida/**` (exceto `geometria.test.ts`), `tests/regras/conducao.test.ts`, `scripts/capturas-jogo.mjs`, `docs/piloto/**`, `docs/piloto.md`.
 - **Passos:** Itens 5 a 12.
-- **Critérios de teste:** `npx vitest run tests/partida`; capturas de início, pausa, meio e fim nas quatro telas, sem erro no console; diálogo centralizado; tabuleiro do mesmo tamanho com dado ou botões; ajuste feito na pausa aparece no controle de som.
-- **Concluída quando:** nenhuma referência a `janela` ou `#sair` resta em `src/partida`, `jogo.html` e `scripts`.
+- **Critérios de teste:** `npx vitest run tests/partida tests/regras/conducao.test.ts`; capturas de início, pausa, meio e fim nas quatro telas, sem erro no console; diálogo centralizado; tabuleiro do mesmo tamanho com dado ou botões; ajuste feito na pausa aparece no controle de som.
+- **Concluída quando:** nenhuma referência a `#janela`, `janela-` ou `#sair` resta em `src/partida`, `jogo.html` e `scripts`.
 - **Depende de:** 1. **Paralelizável com:** 3 a 8.
 - **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim.
 
@@ -1407,7 +1408,7 @@ flowchart LR
 ### Onda 6 — Android nativo — Estado: pendente · Confiança: alta
 - **Objetivo:** ícone, abertura e release assinável.
 - **Arquivos:** `android/app/build.gradle`, `android/app/src/main/**`, `recursos/**`, `scripts/gerar-icones.mjs`, `docs/loja/icone-512.png`.
-- **Passos:** Itens 14c e 15. Não editar os Gradle gerados.
+- **Passos:** Itens 14c e 15. Não editar nem incluir no commit os Gradle gerados pelo `cap sync`.
 - **Critérios de teste:** `assembleDebug assembleRelease` numa só chamada, sem chave e depois com chave descartável criada na pasta temporária.
 - **Concluída quando:** os dois casos geram APK, `apksigner` valida o segundo e nenhum `splash.png` resta.
 - **Depende de:** nenhuma. **Paralelizável com:** 1 a 5, 7 e 8.
@@ -1419,7 +1420,7 @@ flowchart LR
 - **Passos:** Item 16.
 - **Critérios de teste:** o verificador reprova um APK de depuração; o cenário 7 e a parte de telas do 4 passam já nesta onda.
 - **Concluída quando:** todos os cenários estão escritos. Os que dependem da Onda 2 passam na Onda 9.
-- **Depende de:** nenhuma. **Paralelizável com:** 1 a 6 e 8.
+- **Depende de:** nenhuma para começar; o cenário 4 só é conferido depois do commit do botão voltar. **Paralelizável com:** 1 a 6 e 8.
 - **Precisa de servidor/infra:** Vite local, Chrome e um APK. **Worktree viável:** sim.
 
 ### Onda 8 — Loja e manual — Estado: pendente · Confiança: alta
