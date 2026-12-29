@@ -3,7 +3,7 @@
  * Cada ação recebe um estado e devolve um estado novo mais os eventos ocorridos.
  */
 import { CORES, type Cor, type Regras } from '../shared/config';
-import { sortearDado } from './aleatorio';
+import { sortear, sortearDado } from './aleatorio';
 import { BASE, casaDaPista, casaSegura, CENTRO } from './tabuleiro';
 import type { Acao, EstadoJogo, Evento, Jogada, JogadorEstado, Resultado } from './tipos';
 
@@ -30,6 +30,12 @@ export function criarPartida(cores: readonly Cor[], regras: Regras, semente: num
     vencedor: null,
     lancamentos: 0,
   };
+}
+
+/** Sorteia quem começa a partir da própria semente. Usar só numa partida recém-criada. */
+export function sortearPrimeiro(estado: EstadoJogo): EstadoJogo {
+  const { valor, semente } = sortear(estado.semente);
+  return { ...estado, vez: Math.floor(valor * estado.jogadores.length), semente };
 }
 
 /** Há dois ou mais peões de um adversário de `cor` na casa da pista? */
