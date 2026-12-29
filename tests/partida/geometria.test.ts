@@ -38,10 +38,21 @@ describe('geometria do tabuleiro', () => {
     const juntos = [lugares[0]![0]!, lugares[0]![1]!, ...lugares[1]!.slice(0, 3)];
     juntos.forEach((a, i) =>
       juntos.slice(i + 1).forEach((b) => {
-        // raio do peão na escala 1 é 0,38
-        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(0.38 * (a.escala + b.escala) - 1e-9);
+        // raio do peão na escala 1 é 0,43
+        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(0.43 * (a.escala + b.escala) - 1e-9);
       }),
     );
+  });
+
+  it('peões que chegaram ficam grandes e sem se sobrepor', () => {
+    const e = cenario({ peoes: { vermelho: [56, 56, 56, 56], amarelo: [-1, -1, -1, -1] } });
+    const chegados = arrumarPeoes(e)[0]!;
+    chegados.forEach((a, i) => {
+      expect(a.escala).toBeGreaterThanOrEqual(0.65);
+      chegados.slice(i + 1).forEach((b) => {
+        expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThanOrEqual(0.43 * (a.escala + b.escala) - 0.01);
+      });
+    });
   });
 
   it('o dado para com a face sorteada para cima', () => {

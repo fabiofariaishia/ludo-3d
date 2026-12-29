@@ -20,8 +20,8 @@ function configPadrao(): ConfigPartida {
   return {
     participantes: CORES.map((cor, i): Participante =>
       i === 0
-        ? { cor, nome: 'Você', avatar: '', tipo: 'humano' }
-        : { cor, nome: NOMES_DAS_CORES[cor], avatar: '', tipo: 'maquina', nivel: 'medio' },
+        ? { cor, nome: 'Jogador', avatar: '🙂', tipo: 'humano' }
+        : { cor, nome: NOMES_DAS_CORES[cor], avatar: '🤖', tipo: 'maquina', nivel: 'medio' },
     ),
     regras: { ...REGRAS_PADRAO.classico },
   };
@@ -41,7 +41,7 @@ function lerParticipante(v: unknown): Participante | null {
   if (!cor || !tipo) return null;
   const participante: Participante = {
     cor,
-    nome: aparar(v.nome, 20) || NOMES_DAS_CORES[cor],
+    nome: aparar(v.nome, 14) || NOMES_DAS_CORES[cor],
     avatar: aparar(v.avatar, 24),
     tipo,
   };

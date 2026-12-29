@@ -4,6 +4,16 @@ import { CORES, type Cor } from '../shared/config';
 import { BASE, casaDaPista, CENTRO, ULTIMA_DA_PISTA } from '../engine/tabuleiro';
 import type { EstadoJogo } from '../engine/tipos';
 
+export const RAIO_DO_PEAO = 0.43;
+export const ESCALA_NO_CENTRO = 0.66;
+/** Encaixes no triângulo vermelho: três ao fundo e um à frente. */
+const NO_CENTRO: readonly Ponto[] = [
+  { x: -1.18, z: -0.58 },
+  { x: -1.18, z: 0 },
+  { x: -1.18, z: 0.58 },
+  { x: -0.62, z: 0 },
+];
+
 export interface Ponto {
   x: number;
   z: number;
@@ -50,13 +60,13 @@ export function lugarDoPeao(cor: Cor, progresso: number, peao: number): Ponto {
   }
   if (progresso <= ULTIMA_DA_PISTA) return { ...PISTA[casaDaPista(cor, progresso)!]! };
   if (progresso < CENTRO) return girar({ x: progresso - 57, z: 0 }, quartos);
-  return girar({ x: -1.05, z: -0.63 + 0.42 * peao }, quartos);
+  return girar(NO_CENTRO[peao]!, quartos);
 }
 
 /** Posição e tamanho de todos os peões (mesma ordem de `estado.jogadores`). */
 export function arrumarPeoes(estado: EstadoJogo): Lugar[][] {
   const lugares = estado.jogadores.map((j) =>
-    j.peoes.map((p, i): Lugar => ({ ...lugarDoPeao(j.cor, p, i), escala: p === CENTRO ? 0.52 : 1 })),
+    j.peoes.map((p, i): Lugar => ({ ...lugarDoPeao(j.cor, p, i), escala: p === CENTRO ? ESCALA_NO_CENTRO : 1 })),
   );
   const casas = new Map<string, Lugar[]>();
   estado.jogadores.forEach((j, a) =>
@@ -72,8 +82,8 @@ export function arrumarPeoes(estado: EstadoJogo): Lugar[][] {
     if (grupo.length < 2) continue;
     const colunas = grupo.length <= 4 ? 2 : grupo.length <= 9 ? 3 : 4;
     const linhas = Math.ceil(grupo.length / colunas);
-    const passo = 0.92 / colunas;
-    const escala = Math.min(0.68, passo / 0.76);
+    const passo = 1.04 / colunas;
+    const escala = Math.min(0.68, passo / (2 * RAIO_DO_PEAO));
     grupo.forEach((lugar, k) => {
       lugar.x += ((k % colunas) - (colunas - 1) / 2) * passo;
       lugar.z += (Math.floor(k / colunas) - (linhas - 1) / 2) * passo;

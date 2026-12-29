@@ -6,7 +6,7 @@ const busca = (config: unknown) => `?config=${encodeURIComponent(JSON.stringify(
 
 const valida: ConfigPartida = {
   participantes: [
-    { cor: 'azul', nome: 'Ana + Bia & cia', avatar: '🦊', tipo: 'humano' },
+    { cor: 'azul', nome: 'Ana + Bia & Lu', avatar: '🦊', tipo: 'humano' },
     { cor: 'verde', nome: 'Robô', avatar: '🤖', tipo: 'maquina', nivel: 'dificil' },
   ],
   regras: { modo: 'rapido', sairComUm: true, bloqueio: false, bonus: false },
@@ -53,7 +53,7 @@ describe('lerConfig', () => {
       }),
     );
     expect(config.participantes[0]).toEqual({ cor: 'vermelho', nome: 'Vermelho', avatar: '', tipo: 'humano' });
-    expect(config.participantes[1]!.nome).toHaveLength(20);
+    expect(config.participantes[1]!.nome).toHaveLength(14);
     expect(config.participantes[1]!.nivel).toBe('medio');
     expect(config.regras).toEqual({ modo: 'rapido', sairComUm: false, bloqueio: false, bonus: true });
     expect(config.semente).toBeUndefined();
