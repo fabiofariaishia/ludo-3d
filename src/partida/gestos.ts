@@ -2,7 +2,7 @@
 export type Gesto =
   | { tipo: 'toque'; x: number; y: number }
   | { tipo: 'girar'; dx: number; dy: number }
-  | { tipo: 'pinca'; foco: { x: number; y: number }; fator: number; dx: number; dy: number };
+  | { tipo: 'pinca'; comecou: boolean; foco: { x: number; y: number }; fator: number; dx: number; dy: number };
 
 /** Movimento, em px, a partir do qual o toque vira giro. */
 const LIMIAR = 10;
@@ -20,6 +20,7 @@ export class Gestos {
   private inerte = false;
   private arrastando = false;
   private livreEm = 0;
+  private pincaNova = false;
 
   /** Pinça em andamento ou recém-terminada: nada deve escolher peão nem lançar o dado. */
   bloqueado(agora: number): boolean {
@@ -33,7 +34,7 @@ export class Gestos {
       this.arrastando = false;
     }
     this.dedos.set(id, { x, y });
-    if (this.dedos.size === 2) this.pinca = true;
+    if (this.dedos.size === 2) this.pinca = this.pincaNova = true;
   }
 
   private medir() {
@@ -48,8 +49,11 @@ export class Gestos {
       const antes = this.medir();
       this.dedos.set(id, { x, y });
       const depois = this.medir();
+      const comecou = this.pincaNova;
+      this.pincaNova = false;
       return {
         tipo: 'pinca',
+        comecou,
         foco: { x: depois.x, y: depois.y },
         fator: antes.afastamento > 0 ? depois.afastamento / antes.afastamento : 1,
         dx: depois.x - antes.x,

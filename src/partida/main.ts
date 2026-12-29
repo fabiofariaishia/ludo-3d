@@ -100,7 +100,7 @@ async function iniciar(): Promise<void> {
   canvas.addEventListener('pointermove', (e) => {
     const g = gestos.mover(e.pointerId, e.clientX, e.clientY);
     if (g?.tipo === 'girar') cena.orbitar(g.dx, g.dy);
-    else if (g?.tipo === 'pinca') cena.pincar(g.foco, g.fator, g.dx, g.dy);
+    else if (g?.tipo === 'pinca') cena.pincar(g, g.comecou);
   });
   canvas.addEventListener('pointerup', (e) => {
     const agora = performance.now();
@@ -116,7 +116,7 @@ async function iniciar(): Promise<void> {
     'wheel',
     (e) => {
       e.preventDefault();
-      cena.pincar({ x: e.clientX, y: e.clientY }, Math.exp(-e.deltaY * 0.0015), 0, 0);
+      cena.pincar({ foco: { x: e.clientX, y: e.clientY }, fator: Math.exp(-e.deltaY * 0.0015), dx: 0, dy: 0 });
     },
     { passive: false },
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ampliar, aproximar, deslocar, interpolar, limitar, redimensionar, visivel, VISTA_PADRAO, ZOOM_MAXIMO, type Ponto, type Vista,
+  ampliar, aproximar, deslocar, interpolar, limitar, pincar, redimensionar, visivel, VISTA_PADRAO, ZOOM_MAXIMO, type Ponto, type Vista,
 } from '../../src/scene/vista';
 
 const tela = { largura: 400, altura: 800 };
@@ -31,6 +31,17 @@ describe('vista', () => {
     const limitada = limitar({ zoom: 3, x: -5, y: 9999 }, tela);
     expect(limitada.x).toBe(0);
     expect(limitada.y).toBeCloseTo(800 * (2 / 3));
+  });
+
+  it('arrastar os dois dedos no teto do zoom não afasta sozinho', () => {
+    // cada dedo manda o seu evento: a distância cresce no de um e encolhe no do outro
+    let estado = { vista: { zoom: 3, x: 100, y: 200 } as Vista, pedido: 3 };
+    for (let i = 0; i < 30; i++) {
+      for (const fator of [1.5, 1 / 1.5]) {
+        estado = pincar(estado.vista, estado.pedido, { foco: { x: 200, y: 400 }, fator, dx: -2, dy: 0 }, tela);
+      }
+    }
+    expect(estado.vista.zoom).toBeCloseTo(3);
   });
 
   it('girar o aparelho mantém o zoom, o mesmo centro e uma vista válida', () => {

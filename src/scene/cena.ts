@@ -27,7 +27,7 @@ import { FATOR_VELOCIDADE, Relogio } from './ritmo';
 import { encenarJogada, type Aviso } from './roteiro';
 import { ALTURA_BASE, ALTURA_CASA, criarTabuleiro } from './tabuleiro3d';
 import { escolherNoToque, type Escolha } from './toque';
-import type { Ponto } from './vista';
+import type { Movimento, Ponto } from './vista';
 
 const PIXELS_MAXIMOS = 2_600_000;
 const CIMA = new Vector3(0, 1, 0);
@@ -122,10 +122,10 @@ export class Cena {
     this.aoMudarVista();
   }
 
-  /** Pinça ou roda do mouse, com `foco` em px da página. */
-  pincar(foco: Ponto, fator: number, dx: number, dy: number): void {
+  /** Pinça ou roda do mouse, com o foco em px da página. `comecou`: primeiro passo do gesto. */
+  pincar({ foco, fator, dx, dy }: Movimento, comecou = true): void {
     this.vezDaVista++;
-    this.camera.pincar(this.local(foco.x, foco.y), fator, dx, dy);
+    this.camera.pincar({ foco: this.local(foco.x, foco.y), fator, dx, dy }, comecou);
     this.redesenhar();
     this.aoMudarVista();
   }

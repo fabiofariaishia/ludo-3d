@@ -18,7 +18,8 @@ describe('Gestos', () => {
     const g = new Gestos();
     g.pressionar(1, 100, 100, 0);
     g.pressionar(2, 200, 100, 0);
-    expect(g.mover(2, 300, 100)).toEqual({ tipo: 'pinca', foco: { x: 200, y: 100 }, fator: 2, dx: 50, dy: 0 });
+    expect(g.mover(2, 300, 100)).toEqual({ tipo: 'pinca', comecou: true, foco: { x: 200, y: 100 }, fator: 2, dx: 50, dy: 0 });
+    expect(g.mover(2, 300, 100)).toMatchObject({ comecou: false, fator: 1 });
   });
 
   it('quando um dedo sai, o outro não toca nem gira', () => {

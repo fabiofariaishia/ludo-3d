@@ -72,3 +72,20 @@ export function aproximar(v: Vista, pontos: Ponto[], t: Tamanho): Vista {
 export function visivel(p: Ponto, t: Tamanho, margem = 0): boolean {
   return p.x >= margem && p.y >= margem && p.x <= t.largura - margem && p.y <= t.altura - margem;
 }
+
+export interface Movimento {
+  foco: Ponto;
+  fator: number;
+  dx: number;
+  dy: number;
+}
+
+/**
+ * Um passo da pinça. `pedido` é o zoom que os dedos pedem, sem cortar: cada dedo manda o seu evento,
+ * e cortar o vaivém entre eles faria o zoom derivar no teto.
+ */
+export function pincar(v: Vista, pedido: number, m: Movimento, t: Tamanho): { vista: Vista; pedido: number } {
+  const novo = pedido * m.fator;
+  const movida = deslocar(v, m.dx, m.dy, t);
+  return { vista: ampliar(movida, entre(novo, 1, ZOOM_MAXIMO) / movida.zoom, m.foco, t), pedido: novo };
+}

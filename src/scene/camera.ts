@@ -1,7 +1,7 @@
 /** Câmera que enquadra o tabuleiro na área livre da tela e orbita com limites. */
 import { PerspectiveCamera, Vector3 } from 'three';
 import * as Vistas from './vista';
-import type { Ponto, Vista } from './vista';
+import type { Movimento, Ponto, Vista } from './vista';
 
 export interface Area {
   x: number;
@@ -29,6 +29,7 @@ export class CameraDoJogo {
   /** Canto do enquadramento padrão, antes do zoom. */
   private origem = { x: 0, y: 0 };
   private vista: Vista = { ...Vistas.VISTA_PADRAO };
+  private pedido = 1;
 
   ajustar(largura: number, altura: number, area: Area): void {
     if (this.largura > 1) this.vista = Vistas.redimensionar(this.vista, this.tela, { largura, altura });
@@ -66,10 +67,11 @@ export class CameraDoJogo {
     return this.vista.zoom > 1.001 || this.giro !== 0 || this.inclinacao !== null;
   }
 
-  /** Pinça ou roda: o conteúdo acompanha (dx, dy) e amplia em torno de `foco`. */
-  pincar(foco: Ponto, fator: number, dx: number, dy: number): void {
-    const movida = Vistas.deslocar(this.vista, dx, dy, this.tela);
-    this.vista = Vistas.ampliar(movida, fator, foco, this.tela);
+  /** Pinça ou roda: o conteúdo acompanha os dedos e amplia em torno do foco. */
+  pincar(movimento: Movimento, comecou: boolean): void {
+    const passo = Vistas.pincar(this.vista, comecou ? this.vista.zoom : this.pedido, movimento, this.tela);
+    this.vista = passo.vista;
+    this.pedido = passo.pedido;
     this.aplicarVista();
   }
 
