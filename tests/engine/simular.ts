@@ -29,7 +29,10 @@ export function simularModo(modo: Modo): void {
         }
         expect(e.fase).toBe('fim');
         const vencedor = e.jogadores.find((j) => j.cor === e.vencedor)!;
-        expect(vencedor.peoes).toEqual([CENTRO, CENTRO, CENTRO, CENTRO]);
+        const meta = modo === 'rapido' ? 2 : 4;
+        const noCentro = (peoes: number[]) => peoes.filter((p) => p === CENTRO).length;
+        expect(noCentro(vencedor.peoes)).toBe(meta);
+        for (const j of e.jogadores) if (j !== vencedor) expect(noCentro(j.peoes)).toBeLessThan(meta);
       }
     });
   }

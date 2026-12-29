@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sortearDado } from '../../src/engine/aleatorio';
-import { aplicar, criarPartida, jogadasLegais } from '../../src/engine/motor';
+import { aplicar, criarPartida, jogadasLegais, peoesParaVencer } from '../../src/engine/motor';
 import type { EstadoJogo } from '../../src/engine/tipos';
 import { CORES, REGRAS_PADRAO } from '../../src/shared/config';
 import { cenario, rolar } from './apoio';
@@ -154,6 +154,19 @@ describe('chegada e vitória', () => {
     expect(peoes(m.estado, 0)[0]).toBe(56);
     expect(m.eventos).toContainEqual({ tipo: 'chegou', cor: 'vermelho', peao: 0 });
     expect(m.eventos.find((x) => x.tipo === 'moveu')).toMatchObject({ caminho: [54, 55, 56] });
+  });
+
+  it('a meta é de 4 peões no clássico e 2 no rápido', () => {
+    expect(peoesParaVencer(REGRAS_PADRAO.classico)).toBe(4);
+    expect(peoesParaVencer(REGRAS_PADRAO.rapido)).toBe(2);
+  });
+
+  it('no rápido, o segundo peão no centro vence e encerra', () => {
+    const e = cenario({ peoes: { vermelho: [55, 56, 3, -1], amarelo: BASE4 }, regras: REGRAS_PADRAO.rapido });
+    const m = mover(rolar(e, 1).estado, 0);
+    expect(m.estado.fase).toBe('fim');
+    expect(m.estado.vencedor).toBe('vermelho');
+    expect(m.eventos.at(-1)).toEqual({ tipo: 'venceu', cor: 'vermelho' });
   });
 
   it('levar os 4 peões vence e encerra', () => {

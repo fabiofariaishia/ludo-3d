@@ -9,6 +9,11 @@ import type { Acao, EstadoJogo, Evento, Jogada, JogadorEstado, Resultado } from 
 
 export const PEOES_POR_JOGADOR = 4;
 
+/** Quantos peões é preciso levar ao centro para vencer. */
+export function peoesParaVencer(regras: Regras): number {
+  return regras.modo === 'rapido' ? 2 : PEOES_POR_JOGADOR;
+}
+
 export function criarPartida(cores: readonly Cor[], regras: Regras, semente: number): EstadoJogo {
   const assentos = CORES.filter((cor) => cores.includes(cor));
   if (assentos.length < 2 || assentos.length !== cores.length) {
@@ -144,7 +149,7 @@ export function aplicar(anterior: EstadoJogo, acao: Acao): Resultado {
   }
   if (para === CENTRO) eventos.push({ tipo: 'chegou', cor, peao });
 
-  if (jogador.peoes.every((p) => p === CENTRO)) {
+  if (jogador.peoes.filter((p) => p === CENTRO).length >= peoesParaVencer(estado.regras)) {
     estado.fase = 'fim';
     estado.dado = null;
     estado.vencedor = cor;
