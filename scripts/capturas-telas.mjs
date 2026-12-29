@@ -34,10 +34,12 @@ const base = servidor.resolvedUrls.local[0];
 const navegador = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 
 try {
-  await Promise.all([
-    ...Object.entries(MEDIDAS).map(([medida, viewport]) => percorrer(medida, viewport)),
-    ...Object.entries(SO_INICIO).map(([medida, viewport]) => percorrer(medida, viewport, true)),
-  ]);
+  // no máximo 3 páginas ao mesmo tempo
+  const fila = [
+    ...Object.entries(MEDIDAS).map(([medida, viewport]) => () => percorrer(medida, viewport)),
+    ...Object.entries(SO_INICIO).map(([medida, viewport]) => () => percorrer(medida, viewport, true)),
+  ];
+  await Promise.all([0, 1, 2].map(async () => { while (fila.length) await fila.shift()(); }));
 } finally {
   await navegador.close();
   await servidor.close();

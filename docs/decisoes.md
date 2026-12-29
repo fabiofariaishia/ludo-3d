@@ -49,3 +49,10 @@ Pedido do usuário em 29/12/2026:
 - No tabuleiro, um botão simples para os efeitos e outro para a música, cada um ligando e desligando o seu.
 - Dois volumes independentes, efeitos e música, fáceis de ajustar.
 - Só faixas com licença que permita uso comercial e redistribuição, porque ficam no app e no repositório público.
+
+Como ficou (29/12/2026):
+
+- 11 faixas CC0 escolhidas pelo usuário, em `public/musicas` (cerca de 10,7 MB); lista em `src/musica/faixas.ts`, créditos em `public/musicas/CREDITOS.md`.
+- Além das faixas: "Sem música" e "Variar" (todas em ordem embaralhada, com mistura de 3 s).
+- Padrões: efeitos 80% (o mesmo volume de antes), música 40%. Curva quadrática.
+- "Jogar de novo" recarrega a página: a faixa e o ponto passam pelo `sessionStorage`.

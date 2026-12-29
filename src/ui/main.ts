@@ -1,6 +1,7 @@
 import './estilo/base.css';
 import './estilo/telas.css';
 import { aplicarMovimento, type Tela } from './contexto';
+import { ligarSomDosBotoes } from './toque';
 import { telaAjustes } from './telas/ajustes';
 import { telaComoJogar } from './telas/como-jogar';
 import { telaPausa, telaResultado } from './telas/demonstracoes';
@@ -13,7 +14,7 @@ const ROTAS: Record<string, () => Tela> = {
   '#/jogadores': telaJogadores,
   '#/partida': telaPartida,
   '#/como-jogar': telaComoJogar,
-  '#/ajustes': telaAjustes,
+  '#/ajustes': () => telaAjustes(sons.tocar),
   '#/pausa': telaPausa,
   '#/resultado': telaResultado,
 };
@@ -30,5 +31,6 @@ function navegar(): void {
 }
 
 aplicarMovimento();
+const sons = ligarSomDosBotoes();
 window.addEventListener('hashchange', navegar);
 navegar();

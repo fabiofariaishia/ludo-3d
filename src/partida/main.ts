@@ -2,10 +2,13 @@ import '../shared/tokens.css';
 import './estilo.css';
 import { criarEfeitos } from '../efeitos';
 import { peoesParaVencer } from '../engine/motor';
+import { guardarPosicao, retirarPosicao } from '../musica/continuacao';
+import { criarMusica } from '../musica/tocador';
 import { Cena } from '../scene/cena';
 import { urlDaPartida, URL_RETOMAR } from '../shared/config';
 import { apagarPartida, salvarPartida } from '../shared/retomada';
-import { ajustesSalvos } from '../ui/contexto';
+import type { Ajustes } from '../ui/armazenamento';
+import { ajustesSalvos, guardarAjustes } from '../ui/contexto';
 import { abrirPartida } from './abertura';
 import { aplicarAjustes } from './ajustes';
 import { pausarAoOcultar } from './atividade';
@@ -13,6 +16,7 @@ import { efeitosDepoisDoToque } from './gesto-antes';
 import { Gestos, ToqueDuplo } from './gestos';
 import { Hud } from './hud';
 import { Partida } from './partida';
+import { montarControlesDeSom } from './som-controles';
 
 async function iniciar(): Promise<void> {
   const abertura = abrirPartida(location.search, () => crypto.getRandomValues(new Uint32Array(1))[0]!);
@@ -38,8 +42,34 @@ async function iniciar(): Promise<void> {
 
   const cena = new Cena(canvas, estado);
   const efeitos = criarEfeitos(efeitosDepoisDoToque(navigator, () => new AudioContext()));
-  aplicarAjustes(ajustesSalvos(), { cena, efeitos });
-  pausarAoOcultar(document, cena, efeitos);
+  const ajustes = ajustesSalvos();
+  aplicarAjustes(ajustes, { cena, efeitos });
+  const musica = criarMusica({ alvoDeDesbloqueio: window, tocada: () => navigator.userActivation?.hasBeenActive ?? true });
+  // veio de "Jogar de novo": a faixa segue de onde estava
+  const posicao = retirarPosicao(() => sessionStorage);
+  if (posicao) musica.continuarDe(posicao);
+  musica.definir(ajustes);
+  if (posicao) musica.liberar(true);
+  pausarAoOcultar(document, cena, {
+    suspender: () => {
+      efeitos.suspender();
+      musica.suspender();
+    },
+    retomar: () => {
+      efeitos.retomar();
+      musica.retomar();
+    },
+  });
+  montarControlesDeSom(
+    document.getElementById('hud')!,
+    ajustes,
+    (novos: Ajustes) => {
+      guardarAjustes(novos);
+      efeitos.definir(novos);
+      musica.definir(novos);
+    },
+    () => efeitos.toque(),
+  );
   const ajustar = () => {
     const largura = window.innerWidth;
     const altura = window.innerHeight;
@@ -64,13 +94,20 @@ async function iniciar(): Promise<void> {
     cena,
     hud,
     efeitos,
-    (e) => (e.fase === 'fim' ? apagarPartida() : salvarPartida(config, e)),
+    (e) => {
+      if (e.fase !== 'fim') return void salvarPartida(config, e);
+      apagarPartida();
+      musica.abaixar(true);
+    },
     (vencedor) =>
       hud.abrirJanela({
         titulo: `${vencedor.nome} venceu!`,
         texto: `${peoesParaVencer(config.regras) === 2 ? 'Dois' : 'Os quatro'} peões chegaram ao centro.`,
         participante: vencedor,
-        principal: ['Jogar de novo', comToque(() => location.replace(urlDaPartida({ ...config, semente: undefined })))],
+        principal: ['Jogar de novo', comToque(() => {
+          guardarPosicao(() => sessionStorage, musica.posicao());
+          location.replace(urlDaPartida({ ...config, semente: undefined }));
+        })],
         outro: ['Menu', sairParaMenu],
         embaixo: true,
       }),
