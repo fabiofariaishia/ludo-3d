@@ -15,6 +15,10 @@ const MEDIDAS = {
   '915x412': { width: 915, height: 412 },
   '800x1280': { width: 800, height: 1280 },
 };
+/** Medidas extras em que só a tela inicial é conferida. */
+const SO_INICIO = { '1280x752': { width: 1280, height: 752 }, '1024x640': { width: 1024, height: 640 } };
+/** Tela densa, como a do Redmi Pad 2 (em 1x os acentos pequenos saem retos). */
+const DENSIDADE = 2;
 const COMPLETAS = new Set(['412x915', '1280x800']);
 
 const problemas = [];
@@ -28,6 +32,7 @@ const navegador = await chromium.launch({ channel: 'chrome', args: ['--use-angle
 
 try {
   for (const [medida, viewport] of Object.entries(MEDIDAS)) await percorrer(medida, viewport);
+  for (const [medida, viewport] of Object.entries(SO_INICIO)) await percorrer(medida, viewport, true);
 } finally {
   await navegador.close();
   await servidor.close();
@@ -40,9 +45,9 @@ if (problemas.length) {
   console.log('Fluxo completo sem erros no console, sem rolagem horizontal e com alvos de 48 px.');
 }
 
-async function percorrer(medida, viewport) {
+async function percorrer(medida, viewport, soInicio = false) {
   const completa = COMPLETAS.has(medida);
-  const contexto = await navegador.newContext({ viewport, deviceScaleFactor: 1, hasTouch: true, locale: 'pt-BR' });
+  const contexto = await navegador.newContext({ viewport, deviceScaleFactor: DENSIDADE, hasTouch: true, locale: 'pt-BR' });
   const pagina = await contexto.newPage();
   pagina.on('console', (m) => ['error', 'warning'].includes(m.type()) && !m.text().includes('GPU stall') && problemas.push(`${medida} console: ${m.text()}`));
   pagina.on('pageerror', (e) => problemas.push(`${medida} exceção: ${e.message}`));
@@ -82,7 +87,10 @@ async function percorrer(medida, viewport) {
 
   await pagina.goto(base);
   await pagina.locator('.palco[data-pronta="sim"]').waitFor();
+  const folga = Number(await pagina.locator('.palco').getAttribute('data-folga'));
+  if (!(folga >= 8)) problemas.push(`${medida}: tabuleiro do início com folga de ${folga} px`);
   await foto('01-inicio', false);
+  if (soInicio) return contexto.close();
 
   // Jogadores: cadastrar, editar, excluir e limite
   await menu('Jogadores');

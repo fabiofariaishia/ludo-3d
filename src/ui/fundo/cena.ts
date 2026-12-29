@@ -5,6 +5,12 @@ import { CORES, type Cor } from '../../shared/config';
 import { HEX_COR } from '../cores';
 import { tabuleiroSVG } from '../desenhos';
 
+/** Giro médio da mesa e quanto ele balança (radianos). */
+const GIRO = -0.2;
+const BALANCO = 0.14;
+/** Fração do palco que a cena pode ocupar em cada direção. */
+const OCUPACAO = 0.93;
+
 /** Cena decorativa da tela inicial. Devolve a função que libera tudo. */
 export function montarCena(alvo: HTMLElement, animar: boolean): () => void {
   const renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -66,7 +72,7 @@ export function montarCena(alvo: HTMLElement, animar: boolean): () => void {
   const posicoes: Record<Cor, Array<[number, number]>> = {
     vermelho: [[-3.6, -2.4], [-2.4, -3.5], [-0.67, 2.0]],
     verde: [[2.4, -3.5], [3.6, -2.4]],
-    amarelo: [[3.5, 2.3], [2.2, 3.5], [3.3, 0]],
+    amarelo: [[3.5, 2.3], [2.2, 3.5], [2, 0]],
     azul: [[-3.3, 2.6], [-1.6, 4.0]],
   };
   for (const cor of CORES) {
@@ -108,9 +114,33 @@ export function montarCena(alvo: HTMLElement, animar: boolean): () => void {
   dado.rotation.set(0.35, -0.65, 0.2);
   mesa.add(dado);
 
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
   const direcao = new THREE.Vector3();
+  const alvoDoOlhar = new THREE.Vector3(0, 0.3, 0);
   const desenhar = () => renderizador.render(cena, camera);
+
+  // Pontos extremos da cena (cantos do tabuleiro, topo dos peões e do dado) em todo o balanço da mesa.
+  const extremos: THREE.Vector3[] = [];
+  const cantos = [-5.4, 5.4].flatMap((x) => [-5.4, 5.4].flatMap((z) => [-0.72, 0].map((y) => new THREE.Vector3(x, y, z))));
+  const altos = [-4.2, 4.2].flatMap((x) => [-4.2, 4.2].map((z) => new THREE.Vector3(x, 2.2, z)));
+  altos.push(new THREE.Vector3(0.2, 4.3, 0.4));
+  const eixo = new THREE.Vector3(0, 1, 0);
+  for (const giro of [GIRO - BALANCO, GIRO, GIRO + BALANCO]) {
+    for (const ponto of [...cantos, ...altos]) extremos.push(ponto.clone().applyAxisAngle(eixo, giro));
+  }
+
+  /** Retângulo ocupado na tela (de -1 a 1) com a câmera à distância dada. */
+  const enquadrar = (distancia: number) => {
+    camera.position.copy(direcao).multiplyScalar(distancia).add(alvoDoOlhar);
+    camera.lookAt(alvoDoOlhar);
+    camera.updateMatrixWorld();
+    const caixa = new THREE.Box2();
+    for (const ponto of extremos) {
+      const p = ponto.clone().project(camera);
+      caixa.expandByPoint(new THREE.Vector2(p.x, p.y));
+    }
+    return caixa;
+  };
 
   const ajustar = () => {
     const largura = alvo.clientWidth;
@@ -118,19 +148,30 @@ export function montarCena(alvo: HTMLElement, animar: boolean): () => void {
     if (!largura || !altura) return;
     renderizador.setSize(largura, altura, false);
     camera.aspect = largura / altura;
-    // Afasta a câmera até o tabuleiro girado caber na largura e na altura.
-    const tangente = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const distancia = Math.max(6.2 / (tangente * camera.aspect), 5.9 / tangente);
+    camera.clearViewOffset();
+    camera.updateProjectionMatrix();
     // Em pé, olha mais de cima para o tabuleiro ocupar melhor a altura.
     direcao.set(0, camera.aspect < 1 ? 1 : 0.82, camera.aspect < 1 ? 0.66 : 0.78).normalize();
-    camera.position.copy(direcao).multiplyScalar(distancia + 1.2);
-    camera.lookAt(0, 0.2, 0.35);
-    camera.updateProjectionMatrix();
+    // Menor distância em que tudo cabe, deixando folga nas bordas.
+    let perto = 8;
+    let longe = 150;
+    for (let i = 0; i < 24; i += 1) {
+      const meio = (perto + longe) / 2;
+      const { min, max } = enquadrar(meio);
+      if (max.x - min.x <= 2 * OCUPACAO && max.y - min.y <= 2 * OCUPACAO) longe = meio;
+      else perto = meio;
+    }
+    const caixa = enquadrar(longe);
+    const centro = caixa.getCenter(new THREE.Vector2());
+    camera.setViewOffset(largura, altura, (centro.x * largura) / 2, (-centro.y * altura) / 2, largura, altura);
+    // Menor distância (em px) até a borda, conferida pelo script de capturas.
+    const tamanho = caixa.getSize(new THREE.Vector2());
+    alvo.dataset.folga = String(Math.floor(Math.min((2 - tamanho.x) * largura, (2 - tamanho.y) * altura) / 4));
     desenhar();
   };
 
   const posar = (t: number) => {
-    mesa.rotation.y = -0.2 + Math.sin(t * 0.25) * 0.14;
+    mesa.rotation.y = GIRO + Math.sin(t * 0.25) * BALANCO;
     dado.position.y = 2.5 + Math.sin(t * 1.5) * 0.22;
     dado.rotation.y = -0.65 + Math.sin(t * 0.6) * 0.4;
     peoes.forEach((p, i) => (p.position.y = Math.max(0, Math.sin(t * 2 + i * 1.7) - 0.82) * 2));
