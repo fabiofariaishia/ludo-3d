@@ -53,7 +53,7 @@ export function telaComoJogar(): Tela {
         h('section', { class: 'painel opcionais-ajuda' },
           h('h2', {}, 'Regras opcionais'),
           h('p', {}, h('b', {}, 'Sair com 1: '), 'o 1 também tira peão da base.'),
-          h('p', {}, h('b', {}, 'Bloqueio: '), 'dois peões da mesma cor na mesma casa fecham a passagem.'),
+          h('p', {}, h('b', {}, 'Bloqueio: '), 'dois peões da mesma cor na mesma casa fecham a passagem dos adversários.'),
           h('p', {}, h('b', {}, 'Bônus: '), 'capturar ou chegar ao centro dá nova jogada (já vem ligado no Rápido).'),
         ),
       ),
