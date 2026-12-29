@@ -32,3 +32,4 @@
 - Quem começa passa a ser sorteado (`sortearPrimeiro`, no motor). Falta ligar em `src/partida/main.ts`, que está com a Onda 0.
 - Piloto concluído e juntado. No Redmi Pad 2: quadros com mediana de 11,2 ms (90 qps) e p95 de 22,4 ms em pé e deitado; menu em 2,0 s; abre sem permissão de internet. Detalhes em `docs/piloto.md`.
 - Achado: o modo Rápido encurta só de 7% a 15% (435 contra 470 lançamentos). Em decisão com o usuário.
+- Rápido passa a terminar com 2 peões no centro. Simulação de 600 partidas, nível médio, média de lançamentos com 4 e com 2 jogadores: Clássico 475 / 175; Rápido com 4 peões 439 / 159; com 2 peões 216 / 85; com 1 peão 108 / 48. Em implementação em `../jogo_ludo-regras`.
