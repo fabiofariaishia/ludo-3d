@@ -10,7 +10,8 @@
 - 29/12/2026: Capacitor e sons juntados no `main`. API real dos sons: `src/efeitos/tipos.ts` (tem também `suaVez()` e `duracaoMs`).
 - 29/12/2026: a pedido do usuário, salvar e retomar a partida foi antecipado para a Onda 0 (Itens 1, 7.2, 7.4, 8.1 e a parte de retomada dos Itens 4 e 11); as Ondas 1, 2, 3 e 6 só conferem essa parte.
 - 29/12/2026: a pedido do usuário, auditoria independente das regras em `../jogo_ludo-regras`.
-- Falta: junção das telas e gate do checker.
+- 29/12/2026: checker devolveu com 13 correções (`001-LUDO-3D/agentes/f3-checker.md`), sem mudar o desenho. Serão aplicadas de uma vez, depois da junção da Onda 0, das telas, do piloto e da auditoria.
+- Falta: aplicar as correções e reconferir.
 
 ## TL;DR
 - Ordem: **piloto testado → (0, 1 e 9) → (2, 3, 4, 6, 7 e 8) → 10 → 11**. A Onda 5 já está em execução.
