@@ -1,6 +1,7 @@
 import { CORES, urlDaPartida, type Cor, type Modo, type Nivel } from '../../shared/config';
 import { lerPartida } from '../../shared/retomada';
 import { interruptor, segmentos } from '../componentes/controles';
+import { escolhaDeMusica } from '../componentes/escolha-musica';
 import { abrirDialogo, confirmar } from '../componentes/dialogo';
 import { MAX_NOME } from '../armazenamento';
 import { guardarMontagem, jogadoresSalvos, montagemSalva, type Tela } from '../contexto';
@@ -41,6 +42,7 @@ export function telaPartida(): Tela {
   const lugares = h('div', { class: 'lugares' });
   const opcionais = h('div', { class: 'opcionais' });
   const erro = h('p', { class: 'erro', role: 'alert' });
+  const musica = escolhaDeMusica();
   const comecar = h('button', { type: 'button', class: 'botao verde grande', onclick: iniciar }, desenho(ICONES.jogar), 'Começar partida');
 
   function iniciar(): void {
@@ -48,6 +50,7 @@ export function telaPartida(): Tela {
     if (!montagem.ok) return;
     const abrir = () => {
       guardarMontagem(r);
+      musica.parar();
       window.location.href = urlDaPartida(montagem.config);
     };
     if (lerPartida()) confirmar('Começar outra partida?', 'A partida salva será substituída.', 'Começar', abrir);
@@ -225,8 +228,10 @@ export function telaPartida(): Tela {
         lugares,
         h('section', { class: 'painel modo-painel' }, h('h2', {}, 'Modo'), modos),
         h('section', { class: 'painel regras-painel' }, h('h2', {}, 'Regras opcionais'), opcionais),
+        musica.el,
         h('footer', { class: 'rodape', onmousedown: (e: Event) => e.preventDefault() }, erro, comecar),
       ),
     ),
+    destruir: musica.destruir,
   };
 }

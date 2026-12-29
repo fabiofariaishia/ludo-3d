@@ -197,3 +197,22 @@ a.botao { text-decoration: none; text-align: center; line-height: 1.15; }
 /* ---------- Demonstrações ---------- */
 .demonstracao { align-items: center; justify-content: center; }
 .tabuleiro-demo { width: min(92vw, 92dvh); aspect-ratio: 1; }
+
+/* ---------- Música: escolha em Nova partida e créditos ---------- */
+.musica-painel h2 { margin-bottom: 8px; }
+.musica-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
+.musica-escolha { flex: 1 1 190px; display: flex; align-items: center; gap: 8px; }
+.musica-nome { flex: 1; min-width: 0; text-align: center; font-weight: 700; font-size: 1.1rem; line-height: 1.15; }
+.musica-linha .ouvir { white-space: nowrap; padding-inline: 14px; }
+.ajustes .volume { padding: 0 4px; }
+.ajustes .creditos { grid-column: 1 / -1; margin: 0; color: #fff; font-size: .82rem; text-align: center; }
+@media (min-width: 700px) {
+  .partida .musica-painel { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) and (orientation: landscape) and (min-height: 521px) {
+  .partida .corpo { grid-template-rows: auto auto auto auto 1fr; }
+  .lugares { grid-row: 2 / span 4; }
+  .partida .musica-painel { grid-column: 2; grid-row: 4; }
+  .rodape { grid-row: 5; }
+  .musica-linha .ouvir { flex: 1; }
+}

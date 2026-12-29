@@ -88,4 +88,10 @@ export const ICONES = {
   excluir: traco('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'),
   mais: traco('M12 5v14M5 12h14'),
   menos: traco('M5 12h14'),
+  avancar: traco('M9 5l7 7-7 7'),
+  parar: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  som: traco('M4 9h3l5-4v14l-5-4H4zM15.5 9a4 4 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12'),
+  somDesligado: traco('M4 9h3l5-4v14l-5-4H4zM16 9l6 6M22 9l-6 6'),
+  musica: traco('M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'),
+  musicaDesligada: traco('M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 3l18 18'),
 };

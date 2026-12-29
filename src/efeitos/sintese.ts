@@ -6,14 +6,14 @@ export interface Voz {
   parar(): void;
 }
 
-const VOLUME_MESTRE = 0.8;
+export const VOLUME_MESTRE = 0.8;
 // o compressor do navegador soma um ganho de compensação; o teto devolve a folga
 const TETO = 0.85;
 const ATAQUE = 0.003;
 const SAIDA_FORCADA = 0.03;
 
 /** Ganho mestre, limitador e teto, ligados ao alto-falante. Devolve a entrada. */
-export function criarSaida(contexto: BaseAudioContext): AudioNode {
+export function criarSaida(contexto: BaseAudioContext): GainNode {
   const mestre = contexto.createGain();
   mestre.gain.value = VOLUME_MESTRE;
   const limitador = contexto.createDynamicsCompressor();

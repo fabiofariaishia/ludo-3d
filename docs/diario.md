@@ -40,3 +40,4 @@
 - Teste longo que não devolve a vez ao Node por 60 s derruba o Vitest ("Timeout calling onTaskUpdate") mesmo passando. A força dos robôs foi dividida em 4 arquivos por isso.
 - Versão com sons, animações, zoom e salvamento instalada no Redmi Pad 2 às 18h03 (309 testes).
 - Músicas candidatas, todas CC0 no OpenGameArt: A Small Fire Will Do (Trex0n), Etirwer (Kistol), Calm Track (pmiller), Ambient Relaxing Loop (isaiah658), Relax Background 1 (joaquinton), Snow Theme (Cleyton Kauffman), Cute Tune e Happy Polka (Aureolus_Omicron), JRPG Music Pack 4 Calm (Juhani Junkala, 6 faixas). Pixabay e Mixkit descartados por proibirem redistribuir o arquivo. Usuário vai ouvir e escolher. Controles em implementação em `../jogo_ludo-musica`.
+- Música juntada no `main`: 11 faixas CC0 (10,7 MB), "Variar" e "Sem música", botões de efeitos e música no tabuleiro, volumes separados.

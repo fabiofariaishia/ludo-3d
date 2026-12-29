@@ -334,3 +334,154 @@ button {
   background: #e9e1d0;
   color: var(--tinta);
 }
+
+/* Som: dois liga/desliga no canto, e o painel de volumes. */
+#som,
+#som-painel {
+  position: absolute;
+  pointer-events: auto;
+}
+#som {
+  left: max(10px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 104px;
+}
+.som-botoes {
+  display: flex;
+  gap: 8px;
+}
+.desenho {
+  display: inline-flex;
+}
+.desenho > svg {
+  width: 100%;
+  height: 100%;
+}
+#som-mais {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgb(10 24 46 / 70%);
+  color: var(--papel);
+  font-size: 13px;
+  font-weight: 800;
+}
+#som-mais .desenho {
+  width: 18px;
+  height: 18px;
+}
+#som-mais[aria-expanded='true'] {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+.som-botao {
+  display: grid;
+  place-items: center;
+  width: var(--toque-min);
+  height: var(--toque-min);
+  border-radius: 14px;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 4px 0 rgb(0 0 0 / 30%);
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+/* desligado: ícone riscado, fundo escuro e contorno tracejado */
+.som-botao[aria-pressed='false'] {
+  background: rgb(10 24 46 / 80%);
+  color: var(--papel);
+  border: 2px dashed var(--papel);
+}
+.som-botao .desenho {
+  width: 28px;
+  height: 28px;
+}
+#som-painel {
+  z-index: 1;
+  top: max(10px, env(safe-area-inset-top));
+  left: 10px;
+  right: 10px;
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+.som-faixa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.som-faixa output {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.som-seta {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--toque-min);
+  height: var(--toque-min);
+  border-radius: 50%;
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+.som-seta .desenho {
+  width: 24px;
+  height: 24px;
+}
+/* Em pé o painel é baixo, para não chegar aos peões nem em telefone curto. */
+@media (orientation: portrait) {
+  #som-painel {
+    gap: 4px;
+    padding: 8px 14px;
+  }
+  #som-painel .volume {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  #som-painel .volume-nome {
+    flex: none;
+    width: 8em;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  #som-painel {
+    top: max(6px, env(safe-area-inset-top));
+    padding: 4px 12px;
+  }
+  #som-painel .volume input[type='range'] {
+    height: 40px;
+  }
+}
+@media (orientation: landscape) {
+  #som {
+    left: calc(max(12px, env(safe-area-inset-left)) + var(--toque-min) + 12px);
+  }
+  /* sobre a coluna dos jogadores, nunca sobre o tabuleiro */
+  #som-painel {
+    left: max(10px, env(safe-area-inset-left));
+    right: auto;
+    width: clamp(180px, 20vw, 270px);
+    margin: 0;
+    padding: 10px 12px;
+  }
+  .som-seta {
+    width: 40px;
+  }
+}

@@ -13,7 +13,7 @@ export interface ContextoDoEvento {
 }
 
 export interface Efeitos {
-  definir(ajustes: { som: boolean; vibracao: boolean }): void;
+  definir(ajustes: { som: boolean; vibracao: boolean; volumeEfeitos?: number }): void;
   evento(evento: Evento, contexto: ContextoDoEvento): void;
   /** Uma chamada por casa percorrida na animação. */
   passo(): void;
