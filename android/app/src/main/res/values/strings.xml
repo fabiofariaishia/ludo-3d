@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ludo 3D</string>
+    <string name="title_activity_main">Ludo 3D</string>
+    <string name="package_name">br.com.ludo3d</string>
+    <string name="custom_url_scheme">br.com.ludo3d</string>
+</resources>

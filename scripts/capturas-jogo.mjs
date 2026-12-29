@@ -12,7 +12,7 @@ const saida = fileURLToPath(new URL('../docs/piloto/', import.meta.url));
 
 const config = {
   participantes: [
-    { cor: 'vermelho', nome: 'Fabiana', avatar: '🦊', tipo: 'humano' },
+    { cor: 'vermelho', nome: 'Marina', avatar: '🦊', tipo: 'humano' },
     { cor: 'verde', nome: 'Robô Verde', avatar: '🤖', tipo: 'maquina', nivel: 'medio' },
     { cor: 'amarelo', nome: 'Bento', avatar: '🐼', tipo: 'humano' },
     { cor: 'azul', nome: 'Robô Azul', avatar: '🤖', tipo: 'maquina', nivel: 'dificil' },
