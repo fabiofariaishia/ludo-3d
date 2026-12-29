@@ -1,22 +1,29 @@
 import '../shared/tokens.css';
 import './estilo.css';
-import { criarPartida } from '../engine/motor';
+import { criarEfeitos } from '../efeitos';
 import { Cena } from '../scene/cena';
-import { lerConfig } from './config';
+import { urlDaPartida, URL_RETOMAR } from '../shared/config';
+import { apagarPartida, salvarPartida } from '../shared/retomada';
+import { ajustesSalvos } from '../ui/contexto';
+import { abrirPartida } from './abertura';
+import { aplicarAjustes } from './ajustes';
+import { pausarAoOcultar } from './atividade';
 import { Hud } from './hud';
 import { Partida } from './partida';
 
 async function iniciar(): Promise<void> {
-  const { config, recusada } = lerConfig(location.search);
-  const { participantes, regras } = config;
-  // a semente nasce aqui fora: o motor não usa relógio nem Math.random
-  const semente = config.semente ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
-  let estado = criarPartida(participantes.map((p) => p.cor), regras, semente);
+  const abertura = abrirPartida(location.search, () => crypto.getRandomValues(new Uint32Array(1))[0]!);
+  if (!abertura) return location.replace('index.html');
+  const { config, recusada, retomada } = abertura;
+  const { participantes } = config;
+  let { estado } = abertura;
 
   if (import.meta.env.DEV) {
     const ate = new URLSearchParams(location.search).get('pular');
-    if (ate) estado = (await import('./pular')).pular(estado, participantes, ate);
+    if (ate && !retomada) estado = (await import('./pular')).pular(estado, participantes, ate);
   }
+  // recarregar continua esta partida, em vez de criar outra
+  if (!retomada && estado.fase !== 'fim' && salvarPartida(config, estado)) history.replaceState(null, '', URL_RETOMAR);
 
   // mesma ordem dos assentos do motor
   const emOrdem = estado.jogadores.map((j) => participantes.find((p) => p.cor === j.cor)!);
@@ -27,6 +34,9 @@ async function iniciar(): Promise<void> {
   if (recusada) hud.aviso('Configuração inválida: começou uma partida padrão.');
 
   const cena = new Cena(canvas, estado);
+  const efeitos = criarEfeitos();
+  aplicarAjustes(ajustesSalvos(), { cena, efeitos });
+  pausarAoOcultar(document, cena, efeitos);
   const ajustar = () => {
     const largura = window.innerWidth;
     const altura = window.innerHeight;
@@ -36,26 +46,40 @@ async function iniciar(): Promise<void> {
   ajustar();
   window.addEventListener('resize', ajustar);
 
-  const sairParaMenu = () => location.assign('index.html');
-  const partida = new Partida(estado, emOrdem, cena, hud, (vencedor) =>
-    hud.abrirJanela({
-      titulo: `${vencedor.nome} venceu!`,
-      texto: 'Os quatro peões chegaram ao centro.',
-      participante: vencedor,
-      principal: ['Jogar de novo', () => location.reload()],
-      outro: ['Menu', sairParaMenu],
-      embaixo: true,
-    }),
+  const comToque = (acao: () => void) => () => {
+    efeitos.toque();
+    acao();
+  };
+  const sairParaMenu = comToque(() => location.replace('index.html'));
+  const partida = new Partida(
+    estado,
+    emOrdem,
+    cena,
+    hud,
+    efeitos,
+    (e) => (e.fase === 'fim' ? apagarPartida() : salvarPartida(config, e)),
+    (vencedor) =>
+      hud.abrirJanela({
+        titulo: `${vencedor.nome} venceu!`,
+        texto: 'Os quatro peões chegaram ao centro.',
+        participante: vencedor,
+        principal: ['Jogar de novo', comToque(() => location.replace(urlDaPartida({ ...config, semente: undefined })))],
+        outro: ['Menu', sairParaMenu],
+        embaixo: true,
+      }),
   );
 
   hud.botaoDado.addEventListener('click', () => partida.lancar());
-  hud.botaoSair.addEventListener('click', () =>
-    hud.abrirJanela({
-      titulo: 'Sair da partida?',
-      texto: 'O andamento será perdido.',
-      principal: ['Continuar jogando', () => hud.fecharJanela()],
-      outro: ['Sair', sairParaMenu],
-    }),
+  hud.botaoSair.addEventListener(
+    'click',
+    comToque(() =>
+      hud.abrirJanela({
+        titulo: 'Sair da partida?',
+        texto: 'Ela fica salva para você continuar depois.',
+        principal: ['Continuar jogando', comToque(() => hud.fecharJanela())],
+        outro: ['Sair', sairParaMenu],
+      }),
+    ),
   );
 
   // arrastar gira a câmera; toque curto joga

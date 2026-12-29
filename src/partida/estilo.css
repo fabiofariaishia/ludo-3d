@@ -196,6 +196,9 @@ button {
 #lancar:not(:disabled):active {
   transform: translateY(5px);
 }
+:root[data-reduzir='sim'] #lancar {
+  animation: none;
+}
 @keyframes chamar {
   50% {
     scale: 1.07;

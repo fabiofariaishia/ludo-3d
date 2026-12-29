@@ -1,3 +1,5 @@
+import { ROTULO_CONTINUAR, URL_RETOMAR } from '../../shared/config';
+import { lerPartida } from '../../shared/retomada';
 import { ajustesSalvos, type Tela } from '../contexto';
 import { desenho, h } from '../dom';
 import { ICONES, tabuleiroSVG } from '../desenhos';
@@ -12,6 +14,7 @@ export function telaInicio(): Tela {
     ),
     h('span', { class: 'selo', 'aria-hidden': 'true' }, '3D'),
   );
+  const continuar = item(URL_RETOMAR, 'verde', ICONES.jogar, ROTULO_CONTINUAR);
   const el = h('div', { class: 'ui tela inicio' },
     marca,
     palco,
@@ -24,6 +27,14 @@ export function telaInicio(): Tela {
       ),
     ),
   );
+
+  // "voltar" do navegador pode devolver a tela pronta: confere de novo
+  const conferirSalva = () => {
+    if (lerPartida()) el.querySelector('.menu')!.prepend(continuar);
+    else continuar.remove();
+  };
+  conferirSalva();
+  window.addEventListener('pageshow', conferirSalva);
 
   // A cena 3D carrega à parte; sem WebGL fica o tabuleiro desenhado.
   let desmontar: (() => void) | undefined;
@@ -41,6 +52,7 @@ export function telaInicio(): Tela {
     el,
     destruir: () => {
       saiu = true;
+      window.removeEventListener('pageshow', conferirSalva);
       desmontar?.();
     },
   };

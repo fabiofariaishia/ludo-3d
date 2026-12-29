@@ -59,7 +59,7 @@ function lerRegras(v: unknown): Regras | null {
   return { modo: v.modo, sairComUm: opcao('sairComUm'), bloqueio: opcao('bloqueio'), bonus: opcao('bonus') };
 }
 
-function validar(v: unknown): ConfigPartida | null {
+export function validarConfig(v: unknown): ConfigPartida | null {
   if (!ehObjeto(v) || !Array.isArray(v.participantes)) return null;
   if (v.participantes.length < 2 || v.participantes.length > 4) return null;
   const participantes = v.participantes.map(lerParticipante);
@@ -78,7 +78,7 @@ export function lerConfig(busca: string): ConfigLida {
   if (texto === null) return { config: configPadrao(), recusada: false };
   if (texto.length <= TAMANHO_MAXIMO) {
     try {
-      const config = validar(JSON.parse(texto));
+      const config = validarConfig(JSON.parse(texto));
       if (config) return { config, recusada: false };
     } catch {
       // JSON inválido: cai no padrão

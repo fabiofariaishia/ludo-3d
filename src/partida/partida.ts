@@ -1,6 +1,7 @@
 /** Conduz a partida: pede ações ao humano ou à máquina, aplica no motor e manda animar. */
 import { escolherJogada } from '../bot/bot';
 import { aplicar, jogadasLegais } from '../engine/motor';
+import type { Efeitos } from '../efeitos/tipos';
 import type { EstadoJogo, Evento, Jogada } from '../engine/tipos';
 import type { Cena } from '../scene/cena';
 import type { Participante } from '../shared/config';
@@ -9,12 +10,16 @@ import type { Hud } from './hud';
 export class Partida {
   private esperandoDado: (() => void) | null = null;
   private esperandoPeao: { jogadas: Jogada[]; escolher: (peao: number) => void } | null = null;
+  private corDaVez: Participante['cor'] | null = null;
 
   constructor(
     private estado: EstadoJogo,
     private participantes: Participante[],
     private cena: Cena,
     private hud: Hud,
+    private efeitos: Efeitos,
+    /** Chamado a cada ação aplicada, antes de animar: é onde a partida é salva. */
+    private aoMudar: (estado: EstadoJogo) => void,
     private aoVencer: (vencedor: Participante) => void,
   ) {}
 
@@ -37,6 +42,7 @@ export class Partida {
     const seguir = this.esperandoDado;
     this.esperandoDado = null;
     this.hud.botaoDado.disabled = true;
+    if (seguir) this.efeitos.toque();
     seguir?.();
   }
 
@@ -45,13 +51,16 @@ export class Partida {
       const vez = this.participante();
       this.hud.atualizar(this.estado, vez.cor);
       await this.cena.levarDado(vez.cor);
+      if (vez.cor !== this.corDaVez && vez.tipo === 'humano') this.efeitos.suaVez();
+      this.corDaVez = vez.cor;
       if (this.estado.fase === 'rolar') await this.rolar(vez);
       else await this.mover(vez);
     }
     const vencedor = this.participante(this.estado.vencedor!);
     this.hud.atualizar(this.estado, vencedor.cor);
     this.hud.mensagem(`${vencedor.nome} venceu!`);
-    await this.cena.esperar(500);
+    this.efeitos.evento({ tipo: 'venceu', cor: vencedor.cor }, { humano: vencedor.tipo === 'humano' });
+    await this.cena.comemorar(vencedor.cor);
     this.aoVencer(vencedor);
   }
 
@@ -66,13 +75,18 @@ export class Partida {
     }
     const { estado, eventos } = aplicar(this.estado, { tipo: 'rolar' });
     this.estado = estado;
+    this.aoMudar(estado);
     this.hud.mensagem(`${vez.nome} está lançando…`);
     const rolou = eventos.find((e): e is Extract<Evento, { tipo: 'rolou' }> => e.tipo === 'rolou')!;
+    const contexto = { humano: vez.tipo === 'humano' };
+    this.efeitos.evento(rolou, { ...contexto, duracaoMs: this.cena.duracaoDoDado });
     await this.cena.rolarDado(rolou.valor);
     this.hud.dado(rolou.valor);
 
-    if (eventos.some((e) => e.tipo === 'terceiroSeis')) {
+    const terceiro = eventos.find((e) => e.tipo === 'terceiroSeis');
+    if (terceiro) {
       this.hud.mensagem('Três 6 seguidos: perdeu a vez');
+      this.efeitos.evento(terceiro, contexto);
       await this.cena.esperar(1300);
     } else if (eventos.some((e) => e.tipo === 'semJogada')) {
       const denovo = eventos.some((e) => e.tipo === 'jogaDeNovo');
@@ -103,7 +117,11 @@ export class Partida {
 
     const { estado, eventos } = aplicar(this.estado, { tipo: 'mover', peao });
     this.estado = estado;
-    await this.cena.animarJogada(eventos, estado);
+    this.aoMudar(estado);
+    await this.cena.animarJogada(eventos, estado, {
+      evento: (e) => this.efeitos.evento(e, { humano: vez.tipo === 'humano' }),
+      passo: () => this.efeitos.passo(),
+    });
 
     const capturou = eventos.find((e): e is Extract<Evento, { tipo: 'capturou' }> => e.tipo === 'capturou');
     const chegou = eventos.some((e) => e.tipo === 'chegou');
