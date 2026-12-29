@@ -1,4 +1,4 @@
-/** Mede o tamanho das partidas: `npx vite-node tests/medicao/duracao.ts`. */
+/** Mede o tamanho das partidas: `npx vite-node tests/medicao/duracao.ts [modo]`. Sem modo, mede os dois. */
 import { escolherJogada } from '../../src/bot/bot';
 import { aplicar, criarPartida, jogadasLegais } from '../../src/engine/motor';
 import { CORES, REGRAS_PADRAO, type Modo, type Nivel } from '../../src/shared/config';
@@ -16,19 +16,20 @@ function resumo(valores: number[]) {
   return { media: Math.round(media), p10: percentil(o, 10), p50: percentil(o, 50), p90: percentil(o, 90), p99: percentil(o, 99) };
 }
 
-for (const modo of ['classico', 'rapido'] as Modo[]) {
-  for (const nivel of ['facil', 'medio', 'dificil'] as Nivel[]) {
+const pedido = process.argv.at(-1);
+const modos: Modo[] = pedido === 'classico' || pedido === 'rapido' ? [pedido] : ['classico', 'rapido'];
+
+for (const modo of modos) {
+  for (const [jogadores, nivel] of [4, 2].flatMap((j) => (['facil', 'medio', 'dificil'] as Nivel[]).map((n) => [j, n] as const))) {
+    const cores = jogadores === 4 ? CORES : (['vermelho', 'amarelo'] as const);
     const lancamentos: number[] = [];
     const movimentos: number[] = [];
-    /** Referência para o plano: lançamentos até alguém ter 2 peões no centro. */
-    const ate2: number[] = [];
     let casas = 0;
     let capturas = 0;
     let automaticos = 0;
     for (let n = 0; n < PARTIDAS; n++) {
-      let e = criarPartida(CORES, REGRAS_PADRAO[modo], SEMENTE + n);
+      let e = criarPartida(cores, REGRAS_PADRAO[modo], SEMENTE + n);
       let moveu = 0;
-      let marco = 0;
       while (e.fase !== 'fim') {
         let resultado;
         if (e.fase === 'rolar') resultado = aplicar(e, { tipo: 'rolar' });
@@ -42,13 +43,11 @@ for (const modo of ['classico', 'rapido'] as Modo[]) {
           if (ev.tipo === 'capturou') capturas++;
         }
         e = resultado.estado;
-        if (!marco && e.jogadores.some((j) => j.peoes.filter((p) => p === 56).length >= 2)) marco = e.lancamentos;
       }
       lancamentos.push(e.lancamentos);
-      ate2.push(marco);
       movimentos.push(moveu);
     }
     const media = (v: number) => (v / PARTIDAS).toFixed(1);
-    console.log(modo, nivel, JSON.stringify({ lancamentos: resumo(lancamentos), movimentos: resumo(movimentos), ateDoisNoCentro: resumo(ate2), casasPorPartida: media(casas), capturas: media(capturas), movimentosSemEscolha: media(automaticos) }));
+    console.log(modo, jogadores, nivel, JSON.stringify({ lancamentos: resumo(lancamentos), movimentos: resumo(movimentos), casasPorPartida: media(casas), capturas: media(capturas), movimentosSemEscolha: media(automaticos) }));
   }
 }
