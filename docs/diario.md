@@ -41,3 +41,6 @@
 - Versão com sons, animações, zoom e salvamento instalada no Redmi Pad 2 às 18h03 (309 testes).
 - Músicas candidatas, todas CC0 no OpenGameArt: A Small Fire Will Do (Trex0n), Etirwer (Kistol), Calm Track (pmiller), Ambient Relaxing Loop (isaiah658), Relax Background 1 (joaquinton), Snow Theme (Cleyton Kauffman), Cute Tune e Happy Polka (Aureolus_Omicron), JRPG Music Pack 4 Calm (Juhani Junkala, 6 faixas). Pixabay e Mixkit descartados por proibirem redistribuir o arquivo. Usuário vai ouvir e escolher. Controles em implementação em `../jogo_ludo-musica`.
 - Música juntada no `main`: 11 faixas CC0 (10,7 MB), "Variar" e "Sem música", botões de efeitos e música no tabuleiro, volumes separados.
+- Versão com música instalada no Redmi Pad 2 às 18h45 (341 testes, APK de 15 MB). "Ouvir trecho" abriu o áudio no aparelho; memória total de 247 MB tocando. Falta o usuário ouvir volumes e emendas, e observar a memória no "Variar".
+- Visto no tablet: o botão voltar do Android sai do app a partir de Nova partida. Já previsto no plano (Itens 8.4 e 11).
+- Planner atualizando o plano 001 com o que já foi feito e as 13 correções do checker.
