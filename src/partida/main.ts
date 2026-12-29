@@ -8,6 +8,7 @@ import { ajustesSalvos } from '../ui/contexto';
 import { abrirPartida } from './abertura';
 import { aplicarAjustes } from './ajustes';
 import { pausarAoOcultar } from './atividade';
+import { efeitosDepoisDoToque } from './gesto-antes';
 import { Gestos, ToqueDuplo } from './gestos';
 import { Hud } from './hud';
 import { Partida } from './partida';
@@ -35,7 +36,7 @@ async function iniciar(): Promise<void> {
   if (recusada) hud.aviso('Configuração inválida: começou uma partida padrão.');
 
   const cena = new Cena(canvas, estado);
-  const efeitos = criarEfeitos();
+  const efeitos = criarEfeitos(efeitosDepoisDoToque(navigator, () => new AudioContext()));
   aplicarAjustes(ajustesSalvos(), { cena, efeitos });
   pausarAoOcultar(document, cena, efeitos);
   const ajustar = () => {
