@@ -15,3 +15,4 @@
 - Telas vistas no Chrome do Redmi Pad 2 em pé: nítidas e inteiras. Ajuste pendente: "Começar partida" cobre parte da última regra.
 - Planner completando os before do plano; depois, verificação pelo checker.
 - Regra do usuário: comandos lentos divididos em partes simultâneas, sem cortar verificações; scripts de medição em cerca de 1 minuto quando der resultado confiável.
+- Pedido do usuário: sons e animações do tabuleiro 3D logo após os testes do piloto, sem esperar o resto do plano. Sons em construção em `../jogo_ludo-efeitos` (branch `efeitos`, só `src/efeitos` e `tests/efeitos`); a ligação na partida e as animações extras vêm depois dos testes no tablet.
