@@ -5,3 +5,4 @@
 - A partida é guiada pela `fase` do estado, por isso retomar não exige fluxo próprio — `src/partida/partida.ts:43-50`
 - Capacitor: cada navegação remove os ouvintes dos plugins — `@capacitor/android` 8.7.2, `BridgeWebViewClient.onPageStarted`; `Bridge.java:634-639`
 - O estado contém a semente dos próximos dados; no online, ela fica só no servidor — `src/engine/tipos.ts:22`
+- O nome do participante é cortado em 14 caracteres também na partida; o nome digitado do convidado deve respeitar `MAX_NOME` — `src/partida/config.ts:44`; `src/ui/armazenamento.ts:21`

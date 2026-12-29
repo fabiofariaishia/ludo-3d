@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CORES, REGRAS_PADRAO, urlDaPartida, type Cor } from '../../src/shared/config';
 import type { Jogador } from '../../src/ui/armazenamento';
-import { contar, distribuirAssentos, montarConfig, regrasDoModo, type Assento, type Rascunho } from '../../src/ui/partida-config';
+import { contar, distribuirAssentos, limparNome, montarConfig, regrasDoModo, type Assento, type Rascunho } from '../../src/ui/partida-config';
 
 const ana: Jogador = { id: 'a', nome: 'Ana', avatar: '🦊', corPreferida: 'azul' };
 const beto: Jogador = { id: 'b', nome: 'Beto', avatar: '🐼', corPreferida: 'azul' };
@@ -91,5 +91,47 @@ describe('distribuirAssentos', () => {
     expect(a.verde).toEqual(humano('b'));
     expect(a.azul).toEqual({ tipo: 'maquina', nivel: 'dificil' });
     expect(contar(a)).toEqual({ humanos: 1, maquinas: 2 });
+  });
+});
+
+describe('nome do convidado', () => {
+  it('apara, junta espaços e descarta controles', () => {
+    expect(limparNome('  Zé \t\n  Maria\u0000 ')).toBe('Zé Maria');
+    expect(limparNome('   ')).toBe('');
+  });
+
+  it('corta em 14 caracteres sem partir emoji nem deixar espaço no fim', () => {
+    expect(limparNome('x'.repeat(40))).toBe('x'.repeat(14));
+    expect(limparNome(`${'a'.repeat(13)}🦊🦊`)).toBe(`${'a'.repeat(13)}🦊`);
+    expect(limparNome('abcdefghijklm nop')).toBe('abcdefghijklm');
+  });
+
+  function nomes(assentos: Partial<Record<Cor, Assento>>, digitados: Partial<Record<Cor, string>>, jogadores: Jogador[] = []) {
+    const m = montarConfig({ ...rascunho(assentos), nomes: digitados }, jogadores);
+    return m.ok ? m.config.participantes.map((p) => p.nome) : m.erros;
+  }
+
+  it('usa o nome digitado de cada assento', () => {
+    expect(nomes({ vermelho: humano(), amarelo: humano() }, { vermelho: ' Lia ', amarelo: 'Caio' })).toEqual(['Lia', 'Caio']);
+  });
+
+  it('volta a Convidado quando vazio, numerando só os sem nome', () => {
+    expect(nomes({ vermelho: humano(), amarelo: humano() }, { vermelho: 'Lia', amarelo: '  ' })).toEqual(['Lia', 'Convidado']);
+    expect(nomes({ vermelho: humano(), verde: humano(), amarelo: humano() }, { verde: 'Lia' })).toEqual(['Convidado 1', 'Lia', 'Convidado 2']);
+  });
+
+  it('distingue nomes iguais pelo símbolo da cor, sem passar de 14 caracteres', () => {
+    expect(nomes({ vermelho: humano(), amarelo: humano() }, { vermelho: 'Lia', amarelo: 'lia' })).toEqual(['Lia ●', 'lia ■']);
+    const longo = 'Maria Fernanda';
+    expect(nomes({ verde: humano(), azul: humano() }, { verde: longo, azul: longo })).toEqual(['Maria Fernan ▲', 'Maria Fernan ◆']);
+  });
+
+  it('não liga o nome digitado ao jogador cadastrado de mesmo nome', () => {
+    const m = montarConfig({ ...rascunho({ vermelho: humano(), verde: maquina }), nomes: { vermelho: 'Ana' } }, [ana]);
+    expect(m.ok && m.config.participantes[0]).toEqual({ cor: 'vermelho', nome: 'Ana', avatar: '🙂', tipo: 'humano' });
+  });
+
+  it('ignora o nome digitado em assento de robô ou de cadastrado', () => {
+    expect(nomes({ vermelho: humano('a'), verde: maquina }, { vermelho: 'Outro', verde: 'Outro' }, [ana])).toEqual(['Ana', 'Robô Verde']);
   });
 });

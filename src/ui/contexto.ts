@@ -1,4 +1,6 @@
 import { lerAjustes, lerJogadores, salvarAjustes, salvarJogadores, type Ajustes, type Deposito, type Jogador } from './armazenamento';
+import { lerMontagem, salvarMontagem } from './montagem-salva';
+import type { Rascunho } from './partida-config';
 
 /** localStorage pode estar bloqueado; nesse caso o app segue sem salvar. */
 const deposito: Deposito = {
@@ -8,6 +10,8 @@ const deposito: Deposito = {
 
 const sistemaReduz = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+export const montagemSalva = (jogadores: readonly Jogador[]) => lerMontagem(deposito, jogadores);
+export const guardarMontagem = (rascunho: Rascunho): boolean => salvarMontagem(deposito, rascunho);
 export const jogadoresSalvos = (): Jogador[] => lerJogadores(deposito);
 export const guardarJogadores = (lista: readonly Jogador[]): boolean => salvarJogadores(deposito, lista);
 export const ajustesSalvos = (): Ajustes => lerAjustes(deposito, sistemaReduz());

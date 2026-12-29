@@ -6,7 +6,12 @@
 - 29/12/2026: rascunho gravado.
 - 29/12/2026: piloto e telas no `main` (75 testes, build ok). Before completados com código real.
 - 29/12/2026: o usuário antecipou sons e animações. Criados o Item 15 e a Onda 0; Ondas 2, 4 e 5 reduzidas.
-- Falta: commit do Capacitor pelo piloto e gate do checker.
+- 29/12/2026: nome digitável para convidados e rodapé de "Começar partida" saíram da Onda 3. Estão em execução em `D:\projetos\jogo_ludo-telas`.
+- 29/12/2026: Capacitor e sons juntados no `main`. API real dos sons: `src/efeitos/tipos.ts` (tem também `suaVez()` e `duracaoMs`).
+- 29/12/2026: a pedido do usuário, salvar e retomar a partida foi antecipado para a Onda 0 (Itens 1, 7.2, 7.4, 8.1 e a parte de retomada dos Itens 4 e 11); as Ondas 1, 2, 3 e 6 só conferem essa parte.
+- 29/12/2026: a pedido do usuário, auditoria independente das regras em `../jogo_ludo-regras`.
+- 29/12/2026: checker devolveu com 13 correções (`001-LUDO-3D/agentes/f3-checker.md`), sem mudar o desenho. Serão aplicadas de uma vez, depois da junção da Onda 0, das telas, do piloto e da auditoria.
+- Falta: aplicar as correções e reconferir.
 
 ## TL;DR
 - Ordem: **piloto testado → (0, 1 e 9) → (2, 3, 4, 6, 7 e 8) → 10 → 11**. A Onda 5 já está em execução.
@@ -474,7 +479,9 @@ dialog {
 
 **7.9** `scripts/capturas-jogo.mjs` troca `#janela:not([hidden])` por `.camada.resultado` e ganha a captura da pausa.
 
-### Item 8 — Telas ligadas · `src/ui/**` (exceto pausa/resultado), `index.html` · Confiança: alta
+### Item 8 — Telas ligadas · `src/ui/**` (exceto pausa/resultado), `index.html` · Confiança: alta, exceto 8.2 (reconferir)
+**Fora deste item**, já em execução em `jogo_ludo-telas`: nome digitável para convidados e rodapé que não cobre a última regra. A Onda 3 só começa depois dessa junção.
+
 **8.1 Continuar partida · `src/ui/telas/inicio.ts:18-19`**
 **Before:**
 ```ts
@@ -488,103 +495,32 @@ dialog {
       item('#/partida', 'amarelo grande', ICONES.jogar, 'Jogar'),
 ```
 
-**8.2 Não perder a partida salva · `src/ui/telas/partida.ts:42-45`**
-**Before:**
-```ts
-  function iniciar(): void {
-    const montagem = montarConfig(r, jogadores);
-    if (montagem.ok) window.location.href = urlDaPartida(montagem.config);
-  }
-```
-**After:**
-```ts
-  function iniciar(): void {
-    const montagem = montarConfig(r, jogadores);
-    if (!montagem.ok) return;
-    const abrir = () => {
-      window.location.href = urlDaPartida(montagem.config);
-    };
-    if (lerPartida()) confirmar('Começar outra partida?', 'A partida salva será substituída.', 'Começar', abrir);
-    else abrir();
-  }
-```
+**8.2 Não perder a partida salva · `src/ui/telas/partida.ts`, função `iniciar()` · RECONFERIR após a junção das telas**
+O before fica em aberto, porque o arquivo está sendo alterado. Comportamento esperado:
+- montagem inválida continua sem abrir a partida;
+- com `lerPartida()` não nulo, chamar `confirmar('Começar outra partida?', 'A partida salva será substituída.', 'Começar', abrir)`;
+- sem partida salva, abrir direto. `abrir` usa `urlDaPartida(montagem.config)`, já com os nomes dos convidados.
 
-**8.3 Rodapé que não cobre as regras · `src/ui/telas/partida.ts:177-179`**
+**8.3 Áreas seguras · `src/ui/estilo/telas.css:14-18` · reconferir a linha após a junção**
 **Before:**
-```ts
-        h('section', { class: 'painel regras-painel' }, h('h2', {}, 'Regras opcionais'), opcionais),
-        h('footer', { class: 'rodape' }, erro, comecar),
-      ),
-```
-**After:**
-```ts
-        h('section', { class: 'painel regras-painel' }, h('h2', {}, 'Regras opcionais'), opcionais),
-      ),
-      h('footer', { class: 'rodape' }, erro, comecar),
-```
-**Before (`src/ui/estilo/telas.css:96`, `:129-135`, `:143-144`):**
 ```css
-.partida .corpo { flex: 1; }
-```
-```css
-.rodape {
-  position: sticky; bottom: 0; z-index: 2;
-  margin: auto calc(var(--margem) * -1) -20px;
-  padding: 14px var(--margem) max(16px, env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  background: linear-gradient(transparent, var(--fundo) 35%);
-}
-```
-```css
-  .quem-painel, .lugares, .rodape { grid-column: 1 / -1; }
-  .rodape { align-self: end; }
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(var(--margem), env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(var(--margem), env(safe-area-inset-left));
 ```
 **After:**
 ```css
-/* Só o corpo rola; o rodapé fica fora dele e nunca cobre conteúdo. */
-.partida { height: 100dvh; }
-.partida .corpo { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 20px; }
+  padding:
+    max(12px, var(--margem-topo))
+    max(var(--margem), var(--margem-direita))
+    max(20px, var(--margem-base))
+    max(var(--margem), var(--margem-esquerda));
 ```
-```css
-.rodape {
-  flex: none; padding-top: 12px;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-}
-```
-```css
-  .quem-painel, .lugares { grid-column: 1 / -1; }
-```
-**Before (tablet deitado, `:150-157`):**
-```css
-  .partida .topo { margin-bottom: 10px; }
-  .partida .corpo { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 16px; }
-  .quem-painel, .lugares { grid-column: 1; }
-  .quem-painel { padding-block: 10px; }
-  .lugares { grid-row: 2 / span 2; }
-  .modo-painel { grid-column: 2; grid-row: 1 / span 2; }
-  .regras-painel { grid-column: 2; grid-row: 3; align-self: start; }
-  .rodape { position: static; grid-column: 2; grid-row: 4; margin: 0; padding: 0; background: none; }
-```
-**After (mesmas posições, uma linha abaixo por causa do topo):**
-```css
-  .partida {
-    height: auto; display: grid; gap: 16px;
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr auto;
-    padding-inline: max(var(--margem), (100% - 1200px) / 2);
-  }
-  .partida .topo { grid-column: 1 / -1; margin-bottom: 0; }
-  .partida .corpo { display: contents; }
-  .quem-painel, .lugares { grid-column: 1; }
-  .quem-painel { grid-row: 2; padding-block: 10px; }
-  .lugares { grid-row: 3 / span 2; }
-  .modo-painel { grid-column: 2; grid-row: 2 / span 2; }
-  .regras-painel { grid-column: 2; grid-row: 4; align-self: start; }
-  .rodape { grid-column: 2; grid-row: 5; padding: 0; }
-```
-Em `.tela` (`:15-18`), os `env(...)` viram `--margem-*`.
+Se o novo rodapé ainda usar `env(safe-area-inset-bottom)`, trocar por `--margem-base`, sem mudar o layout entregue.
 
-**8.4 Voltar do Android · `src/ui/main.ts:24-30`**
+**8.4 Voltar do Android · `src/ui/main.ts:24-27`**
 **Before:**
 ```ts
 function navegar(): void {
@@ -623,11 +559,11 @@ function navegar(): void {
   const base = solido(new RoundedBoxGeometry(10.73, 0.7, 10.73, 4, 0.3), plastico(corDaMoldura));
 ```
 
-**8.7** `scripts/capturas-telas.mjs`:
-- medidas novas 711×1138 e 1138×711;
-- captura inteira passa a somar a rolagem de `.corpo`;
-- com `.corpo` rolado até o fim, a última regra termina acima do rodapé;
-- medidas em paralelo, três por vez.
+**8.7 Capturas · `scripts/capturas-telas.mjs` · reconferir após a junção**
+- Acrescentar 711×1138 e 1138×711, se o trabalho em andamento não tiver incluído.
+- Manter como regressão: a última regra pode ser vista inteira, acima do botão.
+- Cobrir "Continuar partida" e a confirmação do 8.2.
+- Rodar as medidas em paralelo, três por vez.
 
 ### Item 9 — Cena adaptativa e símbolos · `src/scene/**` · Confiança: alta
 Pré-requisito: Onda 0 integrada. Este item não acrescenta animações.
@@ -1017,10 +953,10 @@ Textos, respostas de segurança dos dados (nada coletado), política de privacid
 
 ## Ondas
 **Regras de execução (valem para todas):**
-- **Dividir o que é lento:** testes, tipos, build e E2E rodam ao mesmo tempo, em partes independentes. Nenhuma verificação é cortada.
+- **Dividir o que é lento:** testes, tipos, build e E2E rodam ao mesmo tempo, em partes independentes e numa única chamada. Nenhuma verificação é cortada.
+- **Suíte completa em cada onda** e de novo na integração. Durante o desenvolvimento, o executor pode repetir só os testes da parte que está mudando.
 - **Medição em cerca de 1 minuto.** Passa disso só quando a confiança exigir, com o motivo no relatório.
 - **Sem sobrecarga (8 núcleos lógicos):** no máximo 1 Gradle, 1 emulador e 3 páginas de Chrome por vez no total; `vitest --maxWorkers=2` nos worktrees. Vários tempos esgotados = reduzir a simultaneidade.
-- **Durante a onda**, só os testes da parte alterada. A suíte completa roda na integração.
 - **Porta livre** em todo servidor (`port: 0`).
 - **Tablet:** um agente por vez. Quem não precisa dele não espera.
 
@@ -1043,12 +979,17 @@ Textos, respostas de segurança dos dados (nada coletado), política de privacid
 - **Precisa de servidor/infra:** não. **Worktree viável:** sim
 
 ### Ondas 2 a 9 — simultâneas
-A 5 já está em execução e a 9 pode começar já. A **2 e a 4 dependem de 0 e 1**; a **3, 6, 7 e 8 dependem só da 1** e não esperam a 0. Depois de liberadas, são todas paralelizáveis entre si, com worktree viável após `npm ci`.
+A 5 já está em execução e a 9 pode começar já. As dependências das demais:
+- **2 e 4:** Ondas 0 e 1.
+- **3:** Onda 1 e a junção de `jogo_ludo-telas`.
+- **6, 7 e 8:** só a Onda 1.
+
+Depois de liberadas, são todas paralelizáveis entre si, com worktree viável após `npm ci`.
 
 | Onda | Itens | Arquivos exclusivos | Critérios de teste e conclusão | Confiança |
 |---|---|---|---|---|
-| **2 — Partida ligada** | 7 | `src/partida/**`, `jogo.html`, `src/ui/componentes/{pausa,resultado}.ts` e `pausa-resultado.css`, `tests/partida/**` (exceto `geometria.test.ts`), `scripts/capturas-jogo.mjs`, `docs/piloto/**` | pausar no meio do salto, do dado e da máquina; recarregar em `rolar` e `mover`; resultado com 2, 3 e 4; diálogo centralizado; Fredoka aplicada | alta |
-| **3 — Telas ligadas** | 8 | `index.html`, resto de `src/ui/**`, `tests/ui/**`, `scripts/capturas-telas.mjs`, `docs/telas/**` | última regra livre do rodapé em todas as medidas; voltar em cada tela; save válido, inválido e ausente; fonte 1,3x e 2x | alta |
+| **2 — Partida ligada** | 7 | `src/partida/**`, `jogo.html`, `src/ui/componentes/{pausa,resultado}.ts` e `pausa-resultado.css`, `tests/partida/**` (exceto `geometria.test.ts`), `scripts/capturas-jogo.mjs`, `docs/piloto/**` | pausar no meio do salto, do dado e da máquina; recarregar em `rolar` e `mover`; resultado com 2, 3 e 4; diálogo centralizado; Fredoka aplicada; nome digitado do convidado na HUD e no resultado | alta |
+| **3 — Telas ligadas** | 8 | `index.html`, resto de `src/ui/**`, `tests/ui/**`, `scripts/capturas-telas.mjs`, `docs/telas/**` | voltar em cada tela; continuar com save válido, inválido e ausente; confirmação antes de substituir; fonte 1,3x e 2x; rodapé e nomes de convidados sem regressão | alta, com 8.2 a reconferir na junção |
 | **4 — Cena: qualidade e símbolos** | 9 | `src/scene/**`, `tests/scene/**`, `tests/partida/geometria.test.ts` | níveis com tempos simulados; contexto recuperado com a mesma imagem; símbolos legíveis; moldura igual à do início | alta |
 | **5 — Som e vibração (em execução)** | 10 | `src/efeitos/**`, `tests/efeitos/**` | cada evento gera o efeito certo; desligado = silêncio; máquina não vibra | alta |
 | **6 — Plataforma e retomada** | 11 | `src/plataforma/**`, `src/shared/retomada.ts`, `src/engine/validar.ts`, `tests/plataforma/**`, `tests/retomada/**` | diálogo fecha antes da pilha; cada corrupção rejeitada; continuação idêntica | alta |
@@ -1056,7 +997,7 @@ A 5 já está em execução e a 9 pode começar já. A **2 e a 4 dependem de 0 e
 | **8 — CI, E2E e emulador** | 13 | `.github/**`, `scripts/verificar-apk.mjs`, `scripts/android/**`, `tests/e2e/**` | verificador aprova APK bom e reprova alterado; cenários carregam; AVD de tablet API 36 inicia | alta |
 | **9 — Loja e manual** | 14 | `docs/loja/**`, `docs/manual.md`, `scripts/capturas-loja.mjs` | textos nos limites; medidas conferidas pelo script | alta |
 
-- **Sem repetição:** a 2 não mexe em som nem animação, só troca a vibração provisória pela plataforma. A 4 não cria efeitos, só os desliga no nível `baixa`.
+- **Sem repetição:** a 2 não mexe em som nem animação, só troca a vibração provisória pela plataforma. A 3 não refaz o rodapé nem os nomes de convidados. A 4 não cria efeitos, só os desliga no nível `baixa`.
 - **API congelada:** a 2 usa a `Cena` da Onda 0; a 4 não muda assinaturas públicas.
 - **Moldura:** a 3 e a 4 usam o mesmo token, criado na 1.
 - **Onda 7:** `ANDROID_HOME` só no processo; não editar os Gradle gerados pelo `cap sync`.
@@ -1073,7 +1014,7 @@ A 5 já está em execução e a 9 pode começar já. A **2 e a 4 dependem de 0 e
 - **Precisa de servidor/infra:** sim. **Worktree viável:** não (emulador e chave únicos)
 
 ### Onda 11 — Tablet real e 1.0 · Confiança: alta no roteiro; resultado depende do aparelho
-Aparelho: WebView 159, 2560×1600, 360 dpi, cerca de 1138×711 px CSS.
+Aparelho: Redmi Pad 2, WebView 159, 2560×1600, 360 dpi, cerca de 1138×711 px CSS.
 - **Parte A — medição antecipada (agora, com o APK do piloto):**
   - cerca de 1 minuto: 20 s deitado, 20 s em pé e 20 s com muitos peões se movendo;
   - registrar mediana, p95, tempo de abertura e se o app abre sem `INTERNET`;
@@ -1081,13 +1022,13 @@ Aparelho: WebView 159, 2560×1600, 360 dpi, cerca de 1138×711 px CSS.
 - **Parte B — aceite (depois da Onda 10):**
   - mediana ≤ 20 ms e p95 ≤ 33 ms; abertura até o menu ≤ 3 s;
   - som, vibração, voltar, rotação e retomada; uma partida Rápida completa com 4 participantes;
-  - 10 minutos contínuos para calor e memória. É a exceção ao limite de 1 minuto: aquecimento não aparece antes disso.
+  - 20 minutos contínuos para calor, memória e queda de desempenho. É a exceção ao limite de 1 minuto, porque o aquecimento demora a aparecer.
 - **Arquivos:** `src/scene/qualidade.ts` e volumes em `src/efeitos/**` (só na parte B), `docs/diario.md`.
 - **Concluída quando:** o usuário joga e aprova; depois, etiqueta `v1.0.0`.
 - **Depende de:** A: APK do piloto. B: Onda 10. **Paralelizável com:** A: todas. B: nenhuma
 - **Precisa de servidor/infra:** sim, tablet por USB. **Worktree viável:** não
 
-**Obrigatoriamente em série:** junção do Capacitor; `package.json`, lock e `cap sync` (só Onda 1); `cena.ts`, `partida.ts` e `main.ts` da Onda 0 antes das Ondas 2 e 4; aplicação dos patches; criação da chave; Gradle; emulador; tablet.
+**Obrigatoriamente em série:** junção do Capacitor; junção das telas antes da Onda 3; `package.json`, lock e `cap sync` (só Onda 1); `cena.ts`, `partida.ts` e `main.ts` da Onda 0 antes das Ondas 2 e 4; aplicação dos patches; criação da chave; Gradle; emulador; tablet.
 
 ## Pontos de validação
 - **Felizes:** 1 humano × 3 máquinas; 4 humanos; mistura; Clássico e Rápido; revanche.
@@ -1114,8 +1055,9 @@ Aparelho: WebView 159, 2560×1600, 360 dpi, cerca de 1138×711 px CSS.
 7. O APK final não contém biblioteca nativa.
 
 ## Pendências
+- **Telas em andamento** — [lacuna técnica] após a junção, preencher o before do 8.2 e reconferir `telas.css` e `capturas-telas.mjs`. Bloqueia só a Onda 3.
 - **Capacitor** — [lacuna técnica] falta o commit do piloto. O APK ainda não existia na leitura.
-- **Módulo de som** — [lacuna técnica] nada gravado ainda; conferir a assinatura de `criarEfeitos` antes do passo 15.5.
+- **Módulo de som** — [lacuna técnica] nada gravado quando li; conferir a assinatura de `criarEfeitos` antes do passo 15.5.
 - **Chave de assinatura** — [decisão do usuário] local e cópia. Recomendo `D:/chaves/ludo-3d/` e cópia em pasta privada do Drive. Bloqueia só o fim da Onda 10.
 - **Público-alvo** — [decisão do usuário] recomendo 13+ com conteúdo livre. Não bloqueia a 1.0.
 - **Privacidade** — [decisão do usuário] titular, contato e endereço público; confirmar se valem os dados da rede Utilzi. Não bloqueia a 1.0.

@@ -1,5 +1,6 @@
 import { CORES, REGRAS_PADRAO, type ConfigPartida, type Cor, type Modo, type Participante, type Nivel, type Regras } from '../shared/config';
-import type { Jogador } from './armazenamento';
+import { MAX_NOME, type Jogador } from './armazenamento';
+import { SIMBOLO_COR } from './cores';
 
 export type Assento =
   | { tipo: 'vazio' }
@@ -10,6 +11,26 @@ export type Assento =
 export interface Rascunho {
   assentos: Record<Cor, Assento>;
   regras: Regras;
+  /** Nome digitado por assento. Fica na cor, mesmo que o assento mude de ocupante e volte. */
+  nomes?: Partial<Record<Cor, string>>;
+}
+
+/** Tira quebras, controles e espaços sobrando e corta no limite, sem partir emoji. */
+export function limparNome(texto: string): string {
+  const limpo = texto.replace(/\s+/g, ' ').replace(/\p{Cc}/gu, '').trim();
+  return cortar(limpo, MAX_NOME);
+}
+
+const cortar = (texto: string, maximo: number) => Array.from(texto).slice(0, maximo).join('').trim();
+
+/** Nomes repetidos ganham o símbolo da cor, ainda dentro do limite que a partida aceita. */
+function distinguirRepetidos(participantes: readonly Participante[]): Participante[] {
+  const chave = (p: Participante) => p.nome.toLocaleLowerCase('pt-BR');
+  return participantes.map((p) =>
+    participantes.some((outro) => outro !== p && chave(outro) === chave(p))
+      ? { ...p, nome: `${cortar(p.nome, MAX_NOME - 2)} ${SIMBOLO_COR[p.cor]}` }
+      : p,
+  );
 }
 
 const VAZIO: Assento = { tipo: 'vazio' };
@@ -32,7 +53,8 @@ export function montarConfig(rascunho: Rascunho, jogadores: readonly Jogador[]):
   if (ocupados.length < 2) erros.push('Escolha pelo menos 2 participantes.');
   if (humanos === 0) erros.push('É preciso pelo menos 1 jogador humano.');
 
-  const convidados = ocupados.filter((o) => o.assento.tipo === 'humano' && o.assento.jogadorId === null).length;
+  const digitado = (cor: Cor) => limparNome(rascunho.nomes?.[cor] ?? '');
+  const semNome = ocupados.filter((o) => o.assento.tipo === 'humano' && o.assento.jogadorId === null && !digitado(o.cor)).length;
   const usados = new Set<string>();
   let convidado = 0;
   const participantes: Participante[] = [];
@@ -40,8 +62,11 @@ export function montarConfig(rascunho: Rascunho, jogadores: readonly Jogador[]):
     if (assento.tipo === 'maquina') {
       participantes.push({ cor, nome: nomeDaMaquina(cor), avatar: AVATAR_MAQUINA, tipo: 'maquina', nivel: assento.nivel });
     } else if (assento.jogadorId === null) {
-      convidado += 1;
-      const nome = convidados > 1 ? `Convidado ${convidado}` : 'Convidado';
+      let nome = digitado(cor);
+      if (!nome) {
+        convidado += 1;
+        nome = semNome > 1 ? `Convidado ${convidado}` : 'Convidado';
+      }
       participantes.push({ cor, nome, avatar: AVATAR_CONVIDADO, tipo: 'humano' });
     } else {
       const jogador = jogadores.find((j) => j.id === assento.jogadorId);
@@ -55,7 +80,7 @@ export function montarConfig(rascunho: Rascunho, jogadores: readonly Jogador[]):
     }
   }
   if (erros.length > 0) return { ok: false, erros };
-  return { ok: true, config: { participantes, regras: { ...rascunho.regras } } };
+  return { ok: true, config: { participantes: distinguirRepetidos(participantes), regras: { ...rascunho.regras } } };
 }
 
 const oposta = (cor: Cor): Cor => CORES[(CORES.indexOf(cor) + 2) % 4]!;
