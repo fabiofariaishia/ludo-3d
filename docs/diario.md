@@ -17,3 +17,6 @@
 - Regra do usuário: comandos lentos divididos em partes simultâneas, sem cortar verificações; scripts de medição em cerca de 1 minuto quando der resultado confiável.
 - Pedido do usuário: sons e animações do tabuleiro 3D logo após os testes do piloto, sem esperar o resto do plano. Sons em construção em `../jogo_ludo-efeitos` (branch `efeitos`, só `src/efeitos` e `tests/efeitos`); a ligação na partida e as animações extras vêm depois dos testes no tablet.
 - Em ajuste em `../jogo_ludo-telas`: nome digitável para convidados e espaço para o botão "Começar partida".
+- Sons prontos e juntados (`src/efeitos`); falta ligar na partida e o usuário ouvir. Demonstração em `/src/efeitos/demo.html`.
+- Plano 001 completo com before real; em verificação pelo checker.
+- APK de depuração gerado e instalado no Redmi Pad 2; medição em andamento. Onda 0 (sons e animações ligados) em `../jogo_ludo-efeitos`.
