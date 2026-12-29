@@ -23,7 +23,10 @@ const COMPLETAS = new Set(['412x915', '1280x800']);
 
 const problemas = [];
 await mkdir(saida, { recursive: true });
-for (const nome of await readdir(saida)) if (nome.endsWith('.png')) await rm(`${saida}/${nome}`);
+/** `node scripts/capturas-telas.mjs 06 07` regrava só essas telas; sem argumentos, todas. */
+const filtro = process.argv.slice(2);
+const querida = (nome) => !filtro.length || filtro.some((f) => nome.startsWith(f));
+for (const nome of await readdir(saida)) if (nome.endsWith('.png') && querida(nome)) await rm(`${saida}/${nome}`);
 
 const servidor = await createServer({ root: raiz, logLevel: 'error', server: { port: 0 }, optimizeDeps: { entries: ['index.html'] } });
 await servidor.listen();
@@ -31,8 +34,10 @@ const base = servidor.resolvedUrls.local[0];
 const navegador = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 
 try {
-  for (const [medida, viewport] of Object.entries(MEDIDAS)) await percorrer(medida, viewport);
-  for (const [medida, viewport] of Object.entries(SO_INICIO)) await percorrer(medida, viewport, true);
+  await Promise.all([
+    ...Object.entries(MEDIDAS).map(([medida, viewport]) => percorrer(medida, viewport)),
+    ...Object.entries(SO_INICIO).map(([medida, viewport]) => percorrer(medida, viewport, true)),
+  ]);
 } finally {
   await navegador.close();
   await servidor.close();
@@ -74,6 +79,7 @@ async function percorrer(medida, viewport, soInicio = false) {
   const foto = async (nome, inteira = true) => {
     await pagina.evaluate(() => document.fonts.ready);
     await conferir(nome);
+    if (!querida(nome)) return;
     // Para mostrar o conteúdo inteiro, a janela cresce até a altura da página
     // (o rodapé fixo fica no fim, e não no meio da imagem).
     const altura = inteira ? await pagina.evaluate(() => document.documentElement.scrollHeight) : viewport.height;
@@ -123,28 +129,72 @@ async function percorrer(medida, viewport, soInicio = false) {
   assert.equal(await pagina.locator('.ficha').count(), 3, 'jogadores persistem');
   await voltar();
 
-  // Nova partida
+  // Nova partida: nome digitado no cartão; cadastrado só por escolha
   await menu('Jogar');
   await foto('06-partida');
   await foto('06-partida-na-tela', false);
+  // No fim da rolagem, nada fica atrás do botão.
+  await pagina.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const coberto = await pagina.evaluate(() => {
+    const barra = document.querySelector('.rodape');
+    if (getComputedStyle(barra).position !== 'sticky') return 0;
+    return document.querySelector('.regras-painel').getBoundingClientRect().bottom - barra.getBoundingClientRect().top;
+  });
+  if (coberto > 0) problemas.push(`${medida}: rodapé cobre ${coberto} px das regras no fim da rolagem`);
+  await foto('06-partida-fim', false);
+  await pagina.evaluate(() => window.scrollTo(0, 0));
+
+  const campo = (cor) => pagina.getByRole('textbox', { name: `Nome do convidado no ${cor}` });
   await botao('Mais pessoas').click();
   assert.equal(await pagina.locator('.lugar-cartao.humano').count(), 2);
-  await pagina.locator('[data-cor="azul"] .quem-joga').click();
-  if (completa) await foto('07-partida-escolher', false);
-  await pagina.getByRole('dialog').getByRole('button', { name: /Carolina/ }).click();
-  await pagina.locator('[data-cor="vermelho"]').getByRole('radio', { name: 'Vazio' }).click();
+  await campo('vermelho').click();
+  await campo('vermelho').pressSequentially('  Lia  ');
+  await campo('vermelho').press('Enter');
+  assert.equal(await campo('vermelho').inputValue(), 'Lia');
+
+  // Teclado virtual simulado: a janela encolhe com o campo em foco.
+  await campo('amarelo').click();
+  await campo('amarelo').pressSequentially('Maria Fernanda Souza');
+  const teclado = { '412x915': 380, '915x412': 210, '1280x800': 380, '800x1280': 420 }[medida];
+  await pagina.setViewportSize({ width: viewport.width, height: viewport.height - teclado });
+  for (const alvo of [campo('amarelo'), pagina.locator('[data-cor="amarelo"]').getByRole('button', { name: 'Confirmar nome' })]) {
+    const caixa = await alvo.boundingBox();
+    if (caixa.y < 0 || caixa.y + caixa.height > viewport.height - teclado) problemas.push(`${medida}: teclado cobre o campo ou o OK (y=${Math.round(caixa.y)})`);
+    const livre = await alvo.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+    if (!livre) problemas.push(`${medida}: campo ou OK encoberto com o teclado aberto`);
+  }
+  await foto('07-partida-teclado', false);
+  await pagina.locator('[data-cor="amarelo"]').getByRole('button', { name: 'Confirmar nome' }).click();
+  await pagina.setViewportSize(viewport);
+  assert.equal(await campo('amarelo').inputValue(), 'Maria Fernanda');
+
+  // O nome fica ao mudar contagem, modo e regras.
+  await botao('Menos pessoas').click();
+  await botao('Mais pessoas').click();
   await pagina.getByRole('radio', { name: /Rápido/ }).click();
   await pagina.getByRole('switch', { name: /Bloqueio/ }).click();
-  if (completa) await foto('08-partida-rapido');
-  for (const cor of ['verde', 'azul', 'amarelo']) await pagina.locator(`[data-cor="${cor}"]`).getByRole('radio', { name: 'Vazio' }).click();
+  assert.equal(await campo('vermelho').inputValue(), 'Lia');
+  assert.equal(await campo('amarelo').inputValue(), 'Maria Fernanda');
+  await foto('08-partida-rapido');
+
+  await pagina.locator('[data-cor="amarelo"]').getByRole('button', { name: 'Usar jogador cadastrado' }).click();
+  await foto('07-partida-escolher', false);
+  await pagina.getByRole('dialog').getByRole('button', { name: /Carolina/ }).click();
+  assert.equal(await pagina.locator('[data-cor="amarelo"] .quem-joga b').textContent(), 'Carolina Maria');
+
+  for (const cor of ['vermelho', 'verde', 'azul', 'amarelo']) await pagina.locator(`[data-cor="${cor}"]`).getByRole('radio', { name: 'Vazio' }).click();
   assert.equal(await botao('Começar partida').isDisabled(), true);
   if (completa) await foto('09-partida-invalida');
   await botao('Eu contra 3 robôs').click();
+  await campo('vermelho').fill('Lia');
   await botao('Começar partida').click();
   await pagina.waitForURL(/jogo\.html\?config=/);
   const config = JSON.parse(new URL(pagina.url()).searchParams.get('config'));
   assert.equal(config.participantes.length, 4);
-  assert.equal(config.participantes.filter((p) => p.tipo === 'humano').length, 1);
+  assert.deepEqual(config.participantes.filter((p) => p.tipo === 'humano').map((p) => p.nome), ['Lia']);
   assert.deepEqual(config.regras, { modo: 'rapido', sairComUm: false, bloqueio: true, bonus: true });
   await pagina.goBack();
   await pagina.goto(`${base}#/`);

@@ -1,12 +1,13 @@
 import { CORES, urlDaPartida, type Cor, type Modo, type Nivel } from '../../shared/config';
 import { interruptor, segmentos } from '../componentes/controles';
 import { abrirDialogo } from '../componentes/dialogo';
+import { MAX_NOME } from '../armazenamento';
 import { jogadoresSalvos, type Tela } from '../contexto';
 import { NOME_COR, SIMBOLO_COR } from '../cores';
 import { desenho, h } from '../dom';
 import { ICONES, peaoSVG } from '../desenhos';
 import {
-  AVATAR_CONVIDADO, AVATAR_MAQUINA, contar, distribuirAssentos, montarConfig, regrasDoModo, type Assento, type Rascunho,
+  AVATAR_CONVIDADO, AVATAR_MAQUINA, contar, distribuirAssentos, limparNome, montarConfig, regrasDoModo, type Assento, type Rascunho,
 } from '../partida-config';
 import { moldura } from './moldura';
 
@@ -21,7 +22,7 @@ const RESUMO_MODO: Record<Modo, string> = {
 export function telaPartida(): Tela {
   const jogadores = jogadoresSalvos();
   if (!rascunho) {
-    rascunho = { assentos: distribuirAssentos(1, 3, jogadores), regras: regrasDoModo('classico') };
+    rascunho = { assentos: distribuirAssentos(1, 3, []), regras: regrasDoModo('classico'), nomes: {} };
   } else {
     // Quem foi excluído vira convidado.
     for (const cor of CORES) {
@@ -32,6 +33,7 @@ export function telaPartida(): Tela {
     }
   }
   const r = rascunho;
+  const nomes = (r.nomes ??= {});
 
   const contagem = h('div', { class: 'contagem' });
   const lugares = h('div', { class: 'lugares' });
@@ -64,9 +66,10 @@ export function telaPartida(): Tela {
     );
   }
 
+  /** Ação secundária: trocar o nome digitado por um jogador já cadastrado (ou voltar). */
   function escolherPessoa(cor: Cor): void {
     const lista = h('div', { class: 'pessoas' });
-    const opcoes = [{ id: null as string | null, nome: 'Convidado', avatar: AVATAR_CONVIDADO }, ...jogadores];
+    const opcoes = [{ id: null as string | null, nome: 'Digitar um nome', avatar: AVATAR_CONVIDADO }, ...jogadores];
     const atual = r.assentos[cor];
     const dialogo = abrirDialogo(`Quem joga de ${NOME_COR[cor].toLowerCase()}?`, lista);
     for (const o of opcoes) {
@@ -75,16 +78,49 @@ export function telaPartida(): Tela {
         type: 'button', class: 'botao', 'aria-pressed': String(atual.tipo === 'humano' && atual.jogadorId === o.id),
         onclick: () => {
           const novos = { ...r.assentos, [cor]: { tipo: 'humano', jogadorId: o.id } as Assento };
-          // Jogador já sentado em outra cor troca de lugar.
-          if (outra) novos[outra] = atual;
+          // Jogador já sentado em outra cor troca de lugar, levando o nome digitado.
+          if (outra) {
+            novos[outra] = atual;
+            [nomes[cor], nomes[outra]] = [nomes[outra], nomes[cor]];
+          }
           dialogo.close();
           mudar(novos);
+          if (o.id === null) document.querySelector<HTMLElement>(`[data-foco="${cor}-nome"]`)?.focus();
         },
       }, h('span', { class: 'retrato', 'aria-hidden': 'true' }, o.avatar), h('span', { class: 'quem' }, h('b', {}, o.nome), outra ? h('small', {}, `agora no ${NOME_COR[outra].toLowerCase()}`) : null)));
     }
-    const fechar = h('button', { type: 'button', class: 'botao', onclick: () => dialogo.close() }, 'Cancelar');
-    dialogo.append(h('div', { class: 'acoes' },
-      h('a', { class: 'botao azul', href: '#/jogadores' }, 'Cadastrar jogadores'), fechar));
+    dialogo.append(h('div', { class: 'acoes' }, h('button', { type: 'button', class: 'botao', onclick: () => dialogo.close() }, 'Cancelar')));
+  }
+
+  /** Campo de nome no próprio cartão. Enter ou OK confirmam e fecham o teclado. */
+  function campoNome(cor: Cor): HTMLElement {
+    const campo: HTMLInputElement = h('input', {
+      type: 'text', maxlength: MAX_NOME, placeholder: 'Nome do convidado', 'data-foco': `${cor}-nome`,
+      'aria-label': `Nome do convidado no ${NOME_COR[cor].toLowerCase()}`,
+      autocomplete: 'off', autocorrect: 'off', autocapitalize: 'sentences', spellcheck: 'false', enterkeyhint: 'done',
+      oninput: () => (nomes[cor] = campo.value),
+      onfocus: () => mostrarAcimaDoTeclado(campo),
+      onblur: () => (campo.value = nomes[cor] = limparNome(campo.value)),
+    });
+    campo.value = nomes[cor] ?? '';
+    return h('form', {
+      class: 'nome-convidado',
+      onsubmit: (evento: Event) => {
+        evento.preventDefault();
+        campo.blur();
+      },
+    },
+      h('span', { class: 'retrato', 'aria-hidden': 'true' }, AVATAR_CONVIDADO),
+      campo,
+      // mousedown sem efeito: o campo não perde o foco antes do clique, e nada se desloca.
+      h('button', { type: 'submit', class: 'botao verde', 'aria-label': 'Confirmar nome', onmousedown: (e: Event) => e.preventDefault() }, 'OK'),
+    );
+  }
+
+  /** Leva o campo para o alto da tela, onde o teclado não alcança. */
+  function mostrarAcimaDoTeclado(campo: HTMLElement): void {
+    const { top, bottom } = campo.getBoundingClientRect();
+    if (bottom > window.innerHeight * 0.4 || top < 0) window.scrollBy(0, top - Math.min(80, window.innerHeight * 0.15));
   }
 
   function lugar(cor: Cor): HTMLElement {
@@ -105,11 +141,17 @@ export function telaPartida(): Tela {
     let detalhe: HTMLElement;
     if (assento.tipo === 'humano') {
       const j = jogadores.find((x) => x.id === assento.jogadorId);
-      detalhe = h('button', { type: 'button', class: 'quem-joga', 'data-foco': `${cor}-quem`, onclick: () => escolherPessoa(cor) },
-        h('span', { class: 'retrato', 'aria-hidden': 'true' }, j?.avatar ?? AVATAR_CONVIDADO),
-        h('b', {}, j?.nome ?? 'Convidado'),
-        h('span', { class: 'trocar' }, 'Trocar'),
-      );
+      const trocar = (classe: string, ...filhos: (Node | string)[]) =>
+        h('button', { type: 'button', class: classe, 'data-foco': `${cor}-quem`, onclick: () => escolherPessoa(cor) }, ...filhos);
+      if (j) {
+        detalhe = trocar('quem-joga',
+          h('span', { class: 'retrato', 'aria-hidden': 'true' }, j.avatar),
+          h('b', {}, j.nome),
+          h('span', { class: 'trocar' }, 'Trocar'),
+        );
+      } else {
+        detalhe = h('div', { class: 'pessoa' }, campoNome(cor), jogadores.length ? trocar('usar-cadastrado', 'Usar jogador cadastrado') : null);
+      }
     } else if (assento.tipo === 'maquina') {
       detalhe = h('div', { class: 'nivel' },
         h('span', { class: 'retrato', 'aria-hidden': 'true' }, AVATAR_MAQUINA),
@@ -129,8 +171,8 @@ export function telaPartida(): Tela {
   function pintar(): void {
     const { humanos, maquinas } = contar(r.assentos);
     contagem.replaceChildren(
-      passo('Pessoas', humanos, 1, 4, (v) => mudar(distribuirAssentos(v, Math.min(maquinas, 4 - v), jogadores, r.assentos))),
-      passo('Robôs', maquinas, humanos === 1 ? 1 : 0, 4 - humanos, (v) => mudar(distribuirAssentos(humanos, v, jogadores, r.assentos))),
+      passo('Pessoas', humanos, 1, 4, (v) => mudar(distribuirAssentos(v, Math.min(maquinas, 4 - v), [], r.assentos))),
+      passo('Robôs', maquinas, humanos === 1 ? 1 : 0, 4 - humanos, (v) => mudar(distribuirAssentos(humanos, v, [], r.assentos))),
     );
     // Na ordem visual do tabuleiro: em cima vermelho e verde, embaixo azul e amarelo.
     lugares.replaceChildren(...(['vermelho', 'verde', 'azul', 'amarelo'] as const).map(lugar));
@@ -162,7 +204,7 @@ export function telaPartida(): Tela {
 
   const contraRobos = h('button', {
     type: 'button', class: 'botao azul atalho',
-    onclick: () => mudar(distribuirAssentos(1, 3, jogadores)),
+    onclick: () => mudar(distribuirAssentos(1, 3, [])),
   }, 'Eu contra 3 robôs');
 
   pintar();
@@ -175,7 +217,7 @@ export function telaPartida(): Tela {
         lugares,
         h('section', { class: 'painel modo-painel' }, h('h2', {}, 'Modo'), modos),
         h('section', { class: 'painel regras-painel' }, h('h2', {}, 'Regras opcionais'), opcionais),
-        h('footer', { class: 'rodape' }, erro, comecar),
+        h('footer', { class: 'rodape', onmousedown: (e: Event) => e.preventDefault() }, erro, comecar),
       ),
     ),
   };

@@ -94,6 +94,7 @@ a.botao { text-decoration: none; text-align: center; line-height: 1.15; }
 
 /* ---------- Nova partida ---------- */
 .partida .corpo { flex: 1; }
+.partida .regras-painel { margin-bottom: 8px; }
 .quem-painel { display: flex; flex-direction: column; gap: 14px; }
 .quem-painel h2 { margin: 0; }
 .contagem { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -114,6 +115,15 @@ a.botao { text-decoration: none; text-align: center; line-height: 1.15; }
 .nivel { display: flex; align-items: center; gap: 10px; min-height: 58px; }
 .nivel .segmentos { flex: 1; min-width: 0; }
 .ninguem { margin: 0; min-height: 58px; display: grid; place-items: center; color: #4d566b; }
+/* Nome digitado no próprio cartão */
+.pessoa { display: flex; flex-direction: column; }
+.nome-convidado { display: flex; align-items: center; gap: 8px; min-height: 58px; }
+.ui .nome-convidado input[type='text'] { flex: 1; width: auto; min-width: 0; scroll-margin-top: 16px; }
+.nome-convidado .botao { flex: none; min-width: 56px; padding-inline: 10px; }
+.ui .usar-cadastrado { align-self: flex-end; min-height: var(--toque-min); padding: 0 6px; border: 0; background: transparent; color: #14529f; font-size: .92rem; text-decoration: underline; }
+/* Com o teclado aberto: o botão de começar não cobre o campo e há espaço para rolar o campo para cima. */
+.partida .corpo:has(.nome-convidado input:focus) { padding-bottom: 55dvh; }
+.partida .corpo:has(.nome-convidado input:focus) .rodape { position: static; }
 .pessoas { display: flex; flex-direction: column; gap: 10px; padding-bottom: 6px; }
 .pessoas .botao { justify-content: flex-start; min-height: 60px; }
 .pessoas .botao[aria-pressed='true'] { --cor: #ffe89c; outline: 3px solid var(--tinta); }
@@ -131,7 +141,7 @@ a.botao { text-decoration: none; text-align: center; line-height: 1.15; }
   margin: auto calc(var(--margem) * -1) -20px;
   padding: 14px var(--margem) max(16px, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; align-items: center; gap: 8px;
-  background: linear-gradient(transparent, var(--fundo) 35%);
+  background: var(--fundo); box-shadow: 0 -6px 14px rgb(0 0 0 / .3);
 }
 .rodape .erro { background: var(--papel); border-radius: 12px; padding: 6px 14px; }
 .rodape .botao { width: 100%; max-width: 520px; }
@@ -142,6 +152,7 @@ a.botao { text-decoration: none; text-align: center; line-height: 1.15; }
   .partida .corpo { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
   .quem-painel, .lugares, .rodape { grid-column: 1 / -1; }
   .rodape { align-self: end; }
+  .partida .regras-painel, .partida .modo-painel { margin-bottom: 8px; }
   .quem-painel { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .contagem { gap: 32px; }
 }
@@ -154,7 +165,8 @@ a.botao { text-decoration: none; text-align: center; line-height: 1.15; }
   .lugares { grid-row: 2 / span 2; }
   .modo-painel { grid-column: 2; grid-row: 1 / span 2; }
   .regras-painel { grid-column: 2; grid-row: 3; align-self: start; }
-  .rodape { position: static; grid-column: 2; grid-row: 4; margin: 0; padding: 0; background: none; }
+  .rodape { position: static; grid-column: 2; grid-row: 4; margin: 0; padding: 0; background: none; box-shadow: none; }
+  .partida .regras-painel, .partida .modo-painel { margin-bottom: 0; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .partida .topo { margin-bottom: 8px; }
