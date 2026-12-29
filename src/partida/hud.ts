@@ -1,4 +1,5 @@
 /** A camada HTML sobre o canvas. Textos vindos da configuração entram só por textContent. */
+import { peoesParaVencer } from '../engine/motor';
 import { CENTRO } from '../engine/tabuleiro';
 import type { EstadoJogo } from '../engine/tipos';
 import type { Cor, Participante } from '../shared/config';
@@ -56,6 +57,7 @@ export class Hud {
   }
 
   atualizar(estado: EstadoJogo, corDaVez: Cor): void {
+    const meta = peoesParaVencer(estado.regras);
     for (const jogador of estado.jogadores) {
       const item = this.cartoes.get(jogador.cor)!;
       item.classList.toggle('vez', jogador.cor === corDaVez);
@@ -63,10 +65,10 @@ export class Hud {
       const linha = item.querySelector('.chegadas')!;
       const maquina = this.participantes.find((p) => p.cor === jogador.cor)!.tipo === 'maquina';
       linha.replaceChildren(
-        ...Array.from({ length: 4 }, (_, i) => elemento('span', i < chegaram ? 'ponto cheio' : 'ponto')),
+        ...Array.from({ length: meta }, (_, i) => elemento('span', i < chegaram ? 'ponto cheio' : 'ponto')),
         elemento('span', '', maquina ? 'máquina' : ''),
       );
-      linha.setAttribute('aria-label', `${chegaram} de 4 peões no centro`);
+      linha.setAttribute('aria-label', `${chegaram} de ${meta} peões no centro`);
     }
     this.botaoDado.style.setProperty('--cor', `var(--${corDaVez})`);
   }

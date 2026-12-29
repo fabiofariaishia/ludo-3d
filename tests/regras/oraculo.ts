@@ -14,6 +14,8 @@ export interface EstadoO {
   /** Seis seguidos já tirados na vez atual. */
   seis: number;
   vencedor: number | null;
+  /** Peões que é preciso levar ao centro: 4 no clássico, 2 no rápido (decisoes.md). */
+  meta: number;
 }
 export interface PassoO {
   estado: EstadoO;
@@ -29,7 +31,7 @@ export const casaDe = (assento: number, p: number): number | null =>
 export function novoO(ativos: number[], rapido: boolean, regras: RegrasO, vez: number): EstadoO {
   const pos: Record<number, number[]> = {};
   for (const a of ativos) pos[a] = rapido ? [0, 0, -1, -1] : [-1, -1, -1, -1];
-  return { regras, ativos, pos, vez, seis: 0, vencedor: null };
+  return { regras, ativos, pos, vez, seis: 0, vencedor: null, meta: rapido ? 2 : 4 };
 }
 
 /** Lacuna: a decisão não diz se o bloqueio vale para o próprio dono. Aqui, só para os adversários. */
@@ -90,7 +92,7 @@ export function passoO(antes: EstadoO, dado: number, peao: number | null): Passo
               r.capturas.push({ assento: a, peao: i });
             }
           });
-    if (e.pos[e.vez]!.every((q) => q === 56)) {
+    if (e.pos[e.vez]!.filter((q) => q === 56).length >= e.meta) {
       e.vencedor = e.vez;
       return r;
     }

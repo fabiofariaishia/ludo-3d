@@ -111,7 +111,22 @@ describe('casos conferidos à mão', () => {
     expect(podem(lancar(mesa({ vermelho: [24, -1, -1, -1], amarelo: [51, 51, -1, -1] }, r), 5))).toEqual([0]);
   });
 
-  it('vitória só com 4 no centro, e com bônus a partida acaba na hora', () => {
+  it('no rápido vence quem levar o segundo peão ao centro, com os outros dois onde estiverem', () => {
+    const rapido = { modo: 'rapido', bonus: true } as const;
+    for (const resto of [[-1, -1], [0, 0], [10, 55]]) {
+      const e = mover(lancar(mesa({ vermelho: [55, 56, ...resto], azul: B }, rapido), 1), 0);
+      expect([resto, e.fase, e.vencedor, e.dado]).toEqual([resto, 'fim', 'vermelho', null]);
+      expect(() => aplicar(e, { tipo: 'rolar' })).toThrow();
+    }
+    // o primeiro a chegar não vence: com bônus, só joga de novo
+    const um = mover(lancar(mesa({ vermelho: [55, 10, -1, -1], azul: B }, rapido), 1), 0);
+    expect([um.fase, um.vencedor, um.vez]).toEqual(['rolar', null, 0]);
+    // a mesma posição no clássico não encerra
+    const classico = mover(lancar(mesa({ vermelho: [55, 56, 10, -1], azul: B }, { bonus: true }), 1), 0);
+    expect([classico.fase, classico.vencedor]).toEqual(['rolar', null]);
+  });
+
+  it('vitória no clássico só com 4 no centro, e com bônus a partida acaba na hora', () => {
     let e = mover(lancar(mesa({ vermelho: [55, 56, 56, 10], azul: B }, { bonus: true }), 1), 0);
     expect([e.fase, e.vencedor, e.vez]).toEqual(['rolar', null, 0]);
     e = mover(lancar(mesa({ vermelho: [50, 56, 56, 56], azul: B }, { bonus: true }), 6), 0);

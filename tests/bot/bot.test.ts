@@ -45,6 +45,13 @@ describe('máquina', () => {
     expect(escolherJogada(e, nivel)).toBe(1);
   });
 
+  it.each(['medio', 'dificil'] as const)('%s, no rápido, leva o segundo peão ao centro em vez de capturar', (nivel) => {
+    // peão 1 chega com 3 e vence; peão 2 capturaria o amarelo quase em casa (casa 23)
+    const e = rolar(cenario({ peoes: { vermelho: [56, 53, 20, -1], amarelo: [49, -1, -1, -1] }, regras: REGRAS_PADRAO.rapido }), 3).estado;
+    expect(jogadasLegais(e).map((j) => [j.peao, j.capturas.length])).toContainEqual([2, 1]);
+    expect(escolherJogada(e, nivel)).toBe(1);
+  });
+
   it('difícil não para na frente de um adversário quando há opção segura', () => {
     // peão 0 cairia 2 casas à frente do amarelo (casa 28); peão 1 anda longe de todos
     const e = rolar(cenario({ peoes: { vermelho: [27, 40, -1, -1], amarelo: [2, -1, -1, -1] } }), 3).estado;

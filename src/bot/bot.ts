@@ -3,7 +3,7 @@
  * Math.random: o sorteio do nível fácil sai do próprio estado, sem mexer no dado.
  */
 import { sortear } from '../engine/aleatorio';
-import { jogadasLegais } from '../engine/motor';
+import { jogadasLegais, peoesParaVencer } from '../engine/motor';
 import { BASE, casaDaPista, casaSegura, CENTRO, ULTIMA_DA_PISTA } from '../engine/tabuleiro';
 import type { EstadoJogo, Jogada } from '../engine/tipos';
 import type { Cor, Nivel } from '../shared/config';
@@ -25,8 +25,16 @@ export function escolherJogada(estado: EstadoJogo, nivel: Nivel): number {
   return melhor.peao;
 }
 
-/** Prioridades simples: capturar, chegar, sair, abrigar-se e, senão, o peão da frente. */
-function notaMedia(estado: EstadoJogo, { de, para, capturas }: Jogada): number {
+/** O movimento leva ao centro o último peão que falta para vencer? */
+function vence(estado: EstadoJogo, { para }: Jogada): boolean {
+  const { peoes } = estado.jogadores[estado.vez]!;
+  return para === CENTRO && peoes.filter((p) => p === CENTRO).length + 1 >= peoesParaVencer(estado.regras);
+}
+
+/** Prioridades simples: vencer, capturar, chegar, sair, abrigar-se e, senão, o peão da frente. */
+function notaMedia(estado: EstadoJogo, jogada: Jogada): number {
+  if (vence(estado, jogada)) return Infinity;
+  const { de, para, capturas } = jogada;
   const { cor } = estado.jogadores[estado.vez]!;
   const casa = casaDaPista(cor, para);
   if (capturas.length) return 1000;
@@ -59,6 +67,7 @@ function risco(estado: EstadoJogo, cor: Cor, casa: number | null, ignorar: Jogad
 
 /** Pondera ganho, captura e perigo (antes e depois do movimento). */
 function notaDificil(estado: EstadoJogo, jogada: Jogada): number {
+  if (vence(estado, jogada)) return Infinity;
   const jogador = estado.jogadores[estado.vez]!;
   const { cor } = jogador;
   const { peao, de, para, capturas } = jogada;
@@ -67,10 +76,18 @@ function notaDificil(estado: EstadoJogo, jogada: Jogada): number {
   /** Quanto se perde se o peão voltar à base. */
   const valor = (progresso: number) => progresso + 14;
 
-  let nota = para - Math.max(de, 0);
+  /**
+   * Só importa a posição dos peões que ainda podem dar a vitória: os mais adiantados fora do centro,
+   * tantos quantos faltam. No rápido isso concentra o jogo em 2 peões; no clássico, são todos.
+   */
+  const faltam = peoesParaVencer(estado.regras) - jogador.peoes.filter((p) => p === CENTRO).length;
+  const aFrente = jogador.peoes.filter((p, i) => i !== peao && p !== CENTRO && (p > de || (p === de && i < peao))).length;
+  const conta = aFrente < faltam ? 1 : 0;
+
+  let nota = (para - Math.max(de, 0)) * conta;
   if (de === BASE) nota += 24;
   if (para === CENTRO) nota += 34;
-  else if (para > ULTIMA_DA_PISTA && de <= ULTIMA_DA_PISTA) nota += 22;
+  else if (para > ULTIMA_DA_PISTA && de <= ULTIMA_DA_PISTA) nota += 22 * conta;
   for (const c of capturas) {
     const vitima = estado.jogadores.find((j) => j.cor === c.cor)!;
     nota += 26 + valor(vitima.peoes[c.peao]!);
@@ -82,8 +99,9 @@ function notaDificil(estado: EstadoJogo, jogada: Jogada): number {
   // em dupla o peão continua capturável sem bloqueio; com bloqueio, a dupla segura os rivais
   if (estado.regras.bloqueio && acompanhantes(destino) === 1) nota += 12;
 
-  nota += risco(estado, cor, origem, []) * valor(de) * 0.8;
-  nota -= risco(estado, cor, destino, capturas) * valor(para);
+  nota += risco(estado, cor, origem, []) * valor(de) * 0.8 * conta;
+  // peso 0,5: medido em simulação, fugir demais do perigo perde mais do que protege
+  nota -= risco(estado, cor, destino, capturas) * valor(para) * 0.5 * conta;
   // empate: avança o peão mais adiantado
   return nota + para / 1000;
 }

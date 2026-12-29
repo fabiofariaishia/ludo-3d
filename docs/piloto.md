@@ -36,24 +36,42 @@ Valem as de `decisoes.md`, que já registra a aprovação dos detalhes (auditori
 - Sem bloqueio, cair numa casa comum captura todos os adversários que estiverem nela.
 - Todas as casas de saída e estrelas são seguras para qualquer cor.
 - Um 6 sem jogada possível ainda dá novo lançamento.
-- A partida termina no primeiro que levar os 4 peões; não há 2º e 3º lugares.
+- A partida termina no primeiro que levar ao centro os 4 peões (Clássico) ou 2 (Rápido); não há 2º e 3º lugares.
 
 ## Tamanho das partidas
 
-1000 partidas por modo e nível, 4 jogadores do mesmo nível, sementes fixas (20261229 em diante). "Lançamentos" são todos os do dado, somando os quatro.
+1000 partidas por modo, nível e tamanho de mesa, todos os jogadores do mesmo nível, sementes fixas (20261229 em diante). "Lançamentos" são todos os do dado, somando os jogadores.
 
-| Modo | Nível | Média | p10 | p50 | p90 | p99 |
-|---|---|---|---|---|---|---|
-| Clássico | fácil | 406 | 324 | 400 | 496 | 572 |
-| Clássico | médio | 470 | 339 | 461 | 616 | 729 |
-| Clássico | difícil | 490 | 359 | 484 | 625 | 759 |
-| Rápido | fácil | 373 | 295 | 366 | 466 | 564 |
-| Rápido | médio | 435 | 315 | 422 | 569 | 717 |
-| Rápido | difícil | 417 | 303 | 414 | 539 | 644 |
+| Modo | Jogadores | Nível | Média | p10 | p50 | p90 | p99 |
+|---|---|---|---|---|---|---|---|
+| Clássico | 4 | fácil | 406 | 324 | 400 | 496 | 572 |
+| Clássico | 4 | médio | 470 | 339 | 461 | 616 | 729 |
+| Clássico | 4 | difícil | 464 | 339 | 462 | 587 | 709 |
+| Clássico | 2 | fácil | 179 | 150 | 177 | 213 | 247 |
+| Clássico | 2 | médio | 176 | 143 | 172 | 215 | 252 |
+| Clássico | 2 | difícil | 173 | 144 | 172 | 206 | 236 |
+| Rápido | 4 | fácil | 229 | 167 | 226 | 294 | 383 |
+| Rápido | 4 | médio | 212 | 136 | 199 | 307 | 422 |
+| Rápido | 4 | difícil | 210 | 146 | 202 | 282 | 368 |
+| Rápido | 2 | fácil | 113 | 86 | 112 | 140 | 168 |
+| Rápido | 2 | médio | 84 | 64 | 81 | 108 | 137 |
+| Rápido | 2 | difícil | 84 | 65 | 82 | 106 | 132 |
 
-No nível médio são 414 movimentos no clássico e 406 no rápido. O modo rápido encurta só de 7% a 15% os lançamentos, porque ainda é preciso levar os 4 peões. Se a vitória fosse com 2 peões no centro, a média cairia para cerca de 240 (clássico) e 215 (rápido).
+No nível médio, o Rápido pede cerca de metade dos lançamentos do Clássico (55% a menos com 4 jogadores, 52% com 2). Com 4 jogadores são 414 movimentos no Clássico e 206 no Rápido.
 
-**Tempo (estimativa, não medido com pessoas):** supondo 2 s por lançamento da máquina e 4 s por lançamento de uma pessoa, uma partida clássica média tem cerca de 20 minutos com 1 pessoa e 3 máquinas e cerca de 30 minutos com 4 pessoas.
+**Tempo (estimativa, não medido com pessoas):** supondo 2 s por lançamento da máquina e 4 s por lançamento de uma pessoa, com 4 jogadores uma partida média leva cerca de 20 minutos no Clássico e 9 no Rápido com 1 pessoa e 3 máquinas, e cerca de 30 e 14 minutos com 4 pessoas.
+
+## Força da máquina
+
+Vitórias do primeiro nível contra o segundo, 8000 partidas por linha (margem de 95% de cerca de 1 ponto). Com 4 jogadores são 2 de cada nível, com os assentos alternados.
+
+| Confronto | Clássico, 2 | Clássico, 4 | Rápido, 2 | Rápido, 4 |
+|---|---|---|---|---|
+| médio x fácil | 87% | 88% | 96% | 95% |
+| difícil x fácil | 91% | 90% | 97% | 97% |
+| difícil x médio | 57% | 54% | 56% | 63% |
+
+O médio e o difícil fazem primeiro a jogada que vence. O difícil pontua avanço e risco só dos peões que ainda contam para a vitória (no Rápido, os 2 mais adiantados) e dá metade do peso ao perigo no destino. Antes desses ajustes, com a meta de 2 peões, ele vencia o médio só em 35% (2 jogadores) e 51% (4) no Rápido.
 
 ## No tablet-alvo (Redmi Pad 2)
 
