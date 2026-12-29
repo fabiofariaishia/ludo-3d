@@ -33,7 +33,7 @@ await mkdir(saida, { recursive: true });
 const servidor = await createServer({
   root: raiz,
   logLevel: 'warn',
-  // só a partida: index.html é de outra frente
+  // pré-empacota só o que a partida usa
   optimizeDeps: { entries: ['jogo.html'] },
   server: { port: 5199, host: '127.0.0.1' },
 });
@@ -65,7 +65,8 @@ const escolhendo = (pagina) =>
   pagina.waitForFunction(() => document.querySelector('#mensagem').textContent.includes('escolha'));
 
 try {
-  for (const tela of Object.keys(TELAS)) {
+  // os tamanhos de tela são independentes: rodam ao mesmo tempo
+  await Promise.all(Object.keys(TELAS).map(async (tela) => {
     let pagina = await abrir(tela);
     await vezDoHumano(pagina);
     await foto(pagina, `${tela}-inicio`);
@@ -84,7 +85,7 @@ try {
     await pagina.waitForSelector('#janela:not([hidden])');
     await foto(pagina, `${tela}-fim`);
     await pagina.context().close();
-  }
+  }));
 } finally {
   await navegador.close();
   await servidor.close();
