@@ -26,9 +26,9 @@ interface Molde {
 }
 
 const MOLDES: Readonly<Record<Receita, Molde>> = {
-  impacto: { total: 12, vida: 340, lado: 3.6, cima: 1.6, gravidade: 9, tamanho: 0.15 },
+  impacto: { total: 14, vida: 360, lado: 7.5, cima: 2.2, gravidade: 9, tamanho: 0.22 },
   poeira: { total: 6, vida: 260, lado: 1.7, cima: 0.9, gravidade: 4, tamanho: 0.13 },
-  captura: { total: 34, vida: 620, lado: 4.6, cima: 5.5, gravidade: 15, tamanho: 0.24, extras: [0xffffff] },
+  captura: { total: 34, vida: 620, lado: 5.5, cima: 6.5, gravidade: 15, tamanho: 0.3, extras: [0xffffff] },
   chegada: { total: 36, vida: 800, lado: 2.4, cima: 7, gravidade: 11, tamanho: 0.21, extras: [0xffc21a, 0xffffff] },
   confete: { total: 80, vida: 1200, lado: 4.5, cima: 10, gravidade: 12, tamanho: 0.3, extras: [0xffc21a, 0xffffff, 0x2478e8] },
 };
@@ -101,8 +101,8 @@ export class Particulas {
       p.resta -= ms;
       p.velocidade.y -= p.gravidade * s;
       p.posicao.addScaledVector(p.velocidade, s);
-      // o tabuleiro segura a peça
-      if (p.posicao.y < 0.25) {
+      // o tabuleiro segura a peça na queda (na subida ela ainda está saindo do chão)
+      if (p.posicao.y < 0.25 && p.velocidade.y < 0) {
         p.posicao.y = 0.25;
         p.velocidade.set(p.velocidade.x * 0.8, 0, p.velocidade.z * 0.8);
       }

@@ -34,6 +34,8 @@ const CIMA = new Vector3(0, 1, 0);
 const DURACAO_DO_DADO = 850;
 /** Deslocamento máximo da câmera no primeiro quique do dado, em casas. */
 const TREMOR = 0.06;
+/** Mais escura que o papel do tabuleiro, para a poeira aparecer sobre ele. */
+const POEIRA = new Color('#ab9771');
 
 const alturaDe = (progresso: number) =>
   progresso === BASE ? ALTURA_BASE : progresso === CENTRO ? ALTURA_CASA + 0.02 : ALTURA_CASA;
@@ -324,7 +326,7 @@ export class Cena {
               saindo ? 420 : 170,
             );
             pousou(progresso);
-            this.particulas.emitir('poeira', destino, token('papel'));
+            this.particulas.emitir('poeira', destino, POEIRA);
           }
         },
         capturar: async (e) => {
@@ -406,7 +408,7 @@ export class Cena {
       while (toques.length && t >= toques[0]!) {
         if (toques.shift() === 0.4) this.tremer();
         const chao = new Vector3(repouso.x, ALTURA_BASE + 0.1, repouso.z);
-        this.particulas.emitir('impacto', chao, token('papel'));
+        this.particulas.emitir('impacto', chao, POEIRA);
       }
     });
     this.dado.quaternion.copy(alvo);

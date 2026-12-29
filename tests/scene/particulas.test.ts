@@ -1,4 +1,4 @@
-import { Color, Vector3 } from 'three';
+import { Color, Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { MAX_PARTICULAS, Particulas } from '../../src/scene/particulas';
 
@@ -14,6 +14,19 @@ describe('Particulas', () => {
     for (let i = 0; i < 40; i++) p.avancar(50);
     expect(p.ativas).toBe(false);
     expect(p.quantidade).toBe(0);
+  });
+
+  it('emitidas no chão, sobem antes de cair', () => {
+    const p = new Particulas();
+    p.emitir('chegada', new Vector3(0, 0.1, 0), new Color('#ff0000'));
+    for (let i = 0; i < 12; i++) p.avancar(16);
+    const matriz = new Matrix4();
+    const alturas = Array.from({ length: p.quantidade }, (_, i) => {
+      p.malha.getMatrixAt(i, matriz);
+      return new Vector3().setFromMatrixPosition(matriz).y;
+    });
+    expect(Math.max(...alturas)).toBeGreaterThan(0.8);
+    expect(Math.min(...alturas)).toBeGreaterThan(0.3);
   });
 
   it('não passam do teto de peças reaproveitadas', () => {

@@ -216,6 +216,12 @@ button {
   font-size: 20px;
 }
 
+/* com zoom o tabuleiro passa por baixo do texto */
+#hud.ampliado #mensagem {
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: rgb(10 24 46 / 75%);
+}
 #vista {
   position: absolute;
   right: max(10px, env(safe-area-inset-right));

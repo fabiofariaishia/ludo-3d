@@ -45,7 +45,10 @@ async function iniciar(): Promise<void> {
     cena.redimensionar(largura, altura, hud.areaLivre(largura, altura));
   };
   hud.mensagem(' ');
-  cena.aoMudarVista = () => (hud.botaoVista.hidden = !cena.vistaAlterada);
+  cena.aoMudarVista = () => {
+    hud.botaoVista.hidden = !cena.vistaAlterada;
+    document.getElementById('hud')!.classList.toggle('ampliado', cena.vistaAlterada);
+  };
   ajustar();
   window.addEventListener('resize', ajustar);
 
