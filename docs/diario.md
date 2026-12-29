@@ -23,3 +23,4 @@
 - Onda 0 inclui também salvar e retomar a partida (pedido do usuário). Auditoria das regras em `../jogo_ludo-regras` (branch `regras`): oráculo independente contra o motor.
 - Cuidado: `npm ci` falha com EPERM se o Vite estiver aberto na mesma pasta; parar o servidor antes.
 - Zoom por pinça e "Vista padrão" incluídos na Onda 0 (`../jogo_ludo-efeitos`), a pedido do usuário.
+- Nome digitado direto no cartão das pessoas juntado no `main` (125 testes). Em ajuste em `../jogo_ludo-telas`: lembrar a última montagem da partida.
