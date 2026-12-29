@@ -15,8 +15,8 @@ import { moldura } from './moldura';
 let rascunho: Rascunho | undefined;
 
 const RESUMO_MODO: Record<Modo, string> = {
-  classico: 'Só o 6 tira da base. A partida completa.',
-  rapido: 'Começa com 2 peões fora e captura dá nova jogada.',
+  classico: 'Todos começam na base. A partida completa.',
+  rapido: 'Começa com 2 peões na saída. Mais curta.',
 };
 
 export function telaPartida(): Tela {

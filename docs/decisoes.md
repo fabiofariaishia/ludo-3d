@@ -30,3 +30,13 @@ Registradas em 29/12/2026, na conversa inicial.
 ## Vista do tabuleiro
 
 - Zoom por pinça e volta à vista padrão (botão e toque duplo), para escolher peões encostados ou na mesma casa. Pedido do usuário em 29/12/2026.
+
+## Detalhes de regra (auditoria de 29/12/2026)
+
+O jogo se comporta assim hoje; o usuário ainda pode mudar qualquer um.
+
+- **Bloqueio:** vale só contra adversários, inclusive em casa segura e na saída. O dono passa pelo próprio par e pode juntar 3 ou 4 peões.
+- **6 com captura ou chegada (bônus):** um único lançamento extra, e a contagem de 6 continua.
+- **Quem começa:** o primeiro assento ocupado, a partir do vermelho. Recomendado sortear; aguarda o usuário.
+- **Dois jogadores em cores vizinhas:** quem está 13 casas atrás vence cerca de 55%. A tela sugere cantos opostos.
+- **Uma só jogada possível:** o peão anda sozinho.

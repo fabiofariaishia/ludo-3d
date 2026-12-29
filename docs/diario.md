@@ -28,3 +28,4 @@
 - Tela cheia: o piloto escondeu as barras do sistema na partida. Adotado, por ser um jogo; mostrar ao usuário no tablet para confirmar.
 - Última montagem da partida lembrada (`ludo3d.montagem`), juntada no `main`.
 - Simulação de partidas dividida por modo e combinação (mesmas 480 partidas): antes, um teste só chegava perto do limite de 5 s e falhou com a máquina ocupada.
+- Auditoria das regras concluída, sem erro de lógica: 8.448 partidas e 700 mil estados iguais ao oráculo independente (`tests/regras`, em partes simultâneas). Dois textos de Nova partida corrigidos.
