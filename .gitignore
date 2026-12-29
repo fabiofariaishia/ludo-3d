@@ -9,4 +9,5 @@ android/local.properties
 *.aab
 *.jks
 *.keystore
+keystore.properties
 .env*
