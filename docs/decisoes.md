@@ -26,3 +26,7 @@ Registradas em 29/12/2026, na conversa inicial.
 
 - O nome do convidado pode ser digitado em Nova partida, sem cadastro (até 14 caracteres). Vazio continua "Convidado". Pedido do usuário em 29/12/2026.
 - O nome digitado direto é o caminho principal para as pessoas. O cadastro de jogadores fica como está e será revisto depois (usuário, 29/12/2026).
+
+## Vista do tabuleiro
+
+- Zoom por pinça e volta à vista padrão (botão e toque duplo), para escolher peões encostados ou na mesma casa. Pedido do usuário em 29/12/2026.
