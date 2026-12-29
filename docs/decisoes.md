@@ -49,3 +49,4 @@ Pedido do usuário em 29/12/2026:
 - No tabuleiro, um botão simples para os efeitos e outro para a música, cada um ligando e desligando o seu.
 - Dois volumes independentes, efeitos e música, fáceis de ajustar.
 - Só faixas com licença que permita uso comercial e redistribuição, porque ficam no app e no repositório público.
+- **Faixas escolhidas pelo usuário (29/12/2026), todas CC0:** A Small Fire Will Do, Etirwer, Relax Background 1, Snow Theme (versão normal), Cute Tune, Happy Polka, Childhood Friends, Peaceful Days, Sand Castles, Summer Memories e Innocence. Recusadas: Calm Track, Ambient Relaxing Loop, Snow Theme lenta e A Place I Call Home.
