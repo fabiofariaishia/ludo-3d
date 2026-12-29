@@ -13,7 +13,7 @@ Registradas em 29/12/2026, na conversa inicial.
 ## Regras
 
 - **Clássico:** peões começam na base e só o 6 tira. O 6 repete a jogada; o terceiro 6 seguido perde a vez sem mover. Captura devolve à base. Estrelas e casas de saída são seguras. A chegada ao centro é exata. Vence quem levar os 4 peões.
-- **Rápido:** igual, mas cada um começa com 2 peões já na casa de saída, e capturar ou chegar ao centro dá nova jogada.
+- **Rápido:** igual, mas cada um começa com 2 peões já na casa de saída, e capturar ou chegar ao centro dá nova jogada. **Vence quem levar 2 peões ao centro** (decisão do usuário em 29/12/2026, com base em simulação).
 - **Opções liga/desliga:** sair também com 1, bloqueio (dois peões da mesma cor) e bônus.
 - **Fora desta versão:** relâmpago, por tempo e dois dados.
 

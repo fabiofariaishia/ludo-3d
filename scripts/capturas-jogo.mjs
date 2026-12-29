@@ -33,7 +33,7 @@ await mkdir(saida, { recursive: true });
 const servidor = await createServer({
   root: raiz,
   logLevel: 'warn',
-  // só a partida: index.html é de outra frente
+  // pré-empacota só o que a partida usa
   optimizeDeps: { entries: ['jogo.html'] },
   server: { port: 0, host: '127.0.0.1' },
 });
@@ -85,7 +85,7 @@ try {
     await foto(pagina, `${tela}-fim`);
     await pagina.context().close();
   };
-  // duas telas por vez
+  // as telas são independentes: duas por vez, para não sobrecarregar a máquina
   const nomes = Object.keys(TELAS);
   for (let i = 0; i < nomes.length; i += 2) await Promise.all(nomes.slice(i, i + 2).map(fotografar));
 } finally {
