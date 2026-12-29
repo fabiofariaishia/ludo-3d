@@ -40,3 +40,12 @@ Aprovados pelo usuário em 29/12/2026.
 - **Quem começa:** sorteado a cada partida (decisão do usuário em 29/12/2026).
 - **Dois jogadores em cores vizinhas:** quem está 13 casas atrás vence cerca de 55%. A tela sugere cantos opostos.
 - **Uma só jogada possível:** o peão anda sozinho.
+
+## Som e música
+
+Pedido do usuário em 29/12/2026:
+
+- Música de fundo relaxante, escolhida pelo jogador no início do jogo.
+- No tabuleiro, um botão simples para os efeitos e outro para a música, cada um ligando e desligando o seu.
+- Dois volumes independentes, efeitos e música, fáceis de ajustar.
+- Só faixas com licença que permita uso comercial e redistribuição, porque ficam no app e no repositório público.
