@@ -1,0 +1,23 @@
+# Decisões
+
+Registradas em 29/12/2026, na conversa inicial.
+
+- **Tecnologia:** Three.js + TypeScript + Vite, empacotado com Capacitor.
+- **Visual:** brinquedo moderno (plástico brilhante, cores vivas, cantos arredondados).
+- **Partida:** todos no mesmo aparelho, sem internet. O motor de regras não conhece tela nem 3D, para poder rodar num servidor quando houver modo online.
+- **Participantes:** de 2 a 4, em qualquer combinação de humanos e máquinas, com pelo menos 1 humano. Até 4 jogadores cadastrados.
+- **Orientação:** em pé e deitado, com layout adaptável.
+- **Destino:** APK instalado direto agora; Google Play depois.
+- **Aparelho inicial de teste:** tablet Redmi Pad 2 (25040RP0AG).
+
+## Regras
+
+- **Clássico:** peões começam na base e só o 6 tira. O 6 repete a jogada; o terceiro 6 seguido perde a vez sem mover. Captura devolve à base. Estrelas e casas de saída são seguras. A chegada ao centro é exata. Vence quem levar os 4 peões.
+- **Rápido:** igual, mas cada um começa com 2 peões já na casa de saída, e capturar ou chegar ao centro dá nova jogada.
+- **Opções liga/desliga:** sair também com 1, bloqueio (dois peões da mesma cor) e bônus.
+- **Fora desta versão:** relâmpago, por tempo e dois dados.
+
+## Tabuleiro
+
+- Grade 15 x 15, pista de 52 casas, saídas em 0, 13, 26 e 39; estrelas 8 casas depois de cada saída.
+- Progresso do peão: -1 = base; 0 a 50 = pista; 51 a 55 = reta final; 56 = centro.

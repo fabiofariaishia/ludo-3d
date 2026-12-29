@@ -1,0 +1,13 @@
+/* Identidade "brinquedo moderno", comum às telas e à partida. */
+:root {
+  --vermelho: #e8353b;
+  --verde: #1fa855;
+  --amarelo: #ffc21a;
+  --azul: #2478e8;
+  --fundo: #17375e;
+  --fundo-claro: #2a5c94;
+  --papel: #fff8ec;
+  --tinta: #1d2433;
+  --raio: 20px;
+  --toque-min: 48px;
+}
