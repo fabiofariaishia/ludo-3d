@@ -20,3 +20,5 @@
 - Sons prontos e juntados (`src/efeitos`); falta ligar na partida e o usuário ouvir. Demonstração em `/src/efeitos/demo.html`.
 - Plano 001 completo com before real; em verificação pelo checker.
 - APK de depuração gerado e instalado no Redmi Pad 2; medição em andamento. Onda 0 (sons e animações ligados) em `../jogo_ludo-efeitos`.
+- Onda 0 inclui também salvar e retomar a partida (pedido do usuário). Auditoria das regras em `../jogo_ludo-regras` (branch `regras`): oráculo independente contra o motor.
+- Cuidado: `npm ci` falha com EPERM se o Vite estiver aberto na mesma pasta; parar o servidor antes.
