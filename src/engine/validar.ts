@@ -9,6 +9,12 @@ const ehObjeto = (v: unknown): v is Objeto => typeof v === 'object' && v !== nul
 const inteiro = (v: unknown, minimo: number, maximo: number): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= minimo && v <= maximo;
 
+/**
+ * Peões no centro que encerram a partida. ÚNICO lugar da meta aqui: na junção com as regras novas,
+ * trocar por `peoesParaVencer(config.regras)` do motor.
+ */
+const metaDePeoes = (_config: ConfigPartida): number => PEOES_POR_JOGADOR;
+
 /** Devolve uma cópia limpa de uma partida em andamento, ou `null` se algo não bate com a config. */
 export function validarEstado(config: ConfigPartida, v: unknown): EstadoJogo | null {
   if (!ehObjeto(v) || !ehObjeto(v.regras) || !Array.isArray(v.jogadores)) return null;
@@ -23,8 +29,8 @@ export function validarEstado(config: ConfigPartida, v: unknown): EstadoJogo | n
     if (!ehObjeto(j) || j.cor !== cor || !Array.isArray(j.peoes) || j.peoes.length !== PEOES_POR_JOGADOR) return null;
     const peoes: unknown[] = j.peoes;
     if (!peoes.every((p): p is number => inteiro(p, BASE, CENTRO))) return null;
-    // com os quatro no centro a partida já teria terminado
-    if (peoes.every((p) => p === CENTRO)) return null;
+    // quem já alcançou a meta venceu: não há partida para continuar
+    if (peoes.filter((p) => p === CENTRO).length >= metaDePeoes(config)) return null;
     jogadores.push({ cor, peoes: [...peoes] });
   }
 
