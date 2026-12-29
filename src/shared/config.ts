@@ -42,3 +42,7 @@ export interface ConfigPartida {
 export function urlDaPartida(config: ConfigPartida): string {
   return `jogo.html?config=${encodeURIComponent(JSON.stringify(config))}`;
 }
+
+/** Continua a partida salva. A partida nova troca a própria URL por esta depois do primeiro salvamento. */
+export const URL_RETOMAR = 'jogo.html?retomar=1';
+export const ROTULO_CONTINUAR = 'Continuar partida';

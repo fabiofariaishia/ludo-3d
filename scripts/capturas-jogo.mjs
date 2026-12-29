@@ -35,7 +35,7 @@ const servidor = await createServer({
   logLevel: 'warn',
   // pré-empacota só o que a partida usa
   optimizeDeps: { entries: ['jogo.html'] },
-  server: { port: 5199, host: '127.0.0.1' },
+  server: { port: 0, host: '127.0.0.1' },
 });
 await servidor.listen();
 const endereco = `${servidor.resolvedUrls.local[0]}jogo.html?config=${encodeURIComponent(JSON.stringify(config))}`;
@@ -65,8 +65,7 @@ const escolhendo = (pagina) =>
   pagina.waitForFunction(() => document.querySelector('#mensagem').textContent.includes('escolha'));
 
 try {
-  // os tamanhos de tela são independentes: rodam ao mesmo tempo
-  await Promise.all(Object.keys(TELAS).map(async (tela) => {
+  const fotografar = async (tela) => {
     let pagina = await abrir(tela);
     await vezDoHumano(pagina);
     await foto(pagina, `${tela}-inicio`);
@@ -85,7 +84,10 @@ try {
     await pagina.waitForSelector('#janela:not([hidden])');
     await foto(pagina, `${tela}-fim`);
     await pagina.context().close();
-  }));
+  };
+  // as telas são independentes: duas por vez, para não sobrecarregar a máquina
+  const nomes = Object.keys(TELAS);
+  for (let i = 0; i < nomes.length; i += 2) await Promise.all(nomes.slice(i, i + 2).map(fotografar));
 } finally {
   await navegador.close();
   await servidor.close();

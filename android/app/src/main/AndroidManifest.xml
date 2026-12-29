@@ -35,5 +35,6 @@
         </provider>
     </application>
 
-    <!-- Sem permissões: o jogo roda inteiro no aparelho, sem internet. -->
+    <!-- Sem internet: o jogo roda inteiro no aparelho. A vibração não pede autorização ao usuário. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

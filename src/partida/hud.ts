@@ -37,6 +37,7 @@ export interface Janela {
 export class Hud {
   readonly botaoDado = obter<HTMLButtonElement>('lancar');
   readonly botaoSair = obter<HTMLButtonElement>('sair');
+  readonly botaoVista = obter<HTMLButtonElement>('vista');
   private cartoes = new Map<Cor, HTMLElement>();
 
   constructor(private participantes: Participante[]) {

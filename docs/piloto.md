@@ -24,7 +24,10 @@ Saída em `android/app/build/outputs/apk/debug/app-debug.apk` (não versionada).
 - `src/bot`: máquina em três níveis. Fácil sorteia; médio segue prioridades; difícil pesa ganho, captura e risco.
 - `src/scene`: tabuleiro, peões, dado e câmera, tudo gerado por código. O dado recebe o valor do motor e só anima até ele.
 - `src/partida`: validação do `?config=`, HUD e o fluxo de turnos.
-- Só em desenvolvimento, `jogo.html?pular=N` (ou `fim`) adianta a partida para testes e capturas.
+- Só em desenvolvimento, `jogo.html?pular=N` (ou `fim`) adianta a partida para testes e capturas, e `window.__ludo` expõe a cena e a partida.
+- Salvamento: a partida é gravada a cada ação, antes de animar (`src/shared/retomada.ts`); `jogo.html?retomar=1` continua. Save inválido é apagado.
+- Segundo plano: só `src/partida/atividade.ts` trata `visibilitychange` (é o ponto para trocar pelo plugin).
+- Vista: pinça e roda até 3x (`src/scene/vista.ts`, matemática pura), toque duplo ou botão "Vista padrão" restauram.
 
 Desempenho: o tabuleiro é uma malha só, os 16 peões são uma malha instanciada, a tela só é redesenhada quando algo muda (30 qps enquanto pulsa o destaque) e o buffer é limitado a 2,6 milhões de pixels (razão máxima 2).
 
@@ -98,6 +101,15 @@ Intervalo entre quadros desenhados em sequência (dado rolando e peões andando)
 
 O gargalo era o preenchimento de pixels. A correção foi trocar o material do tabuleiro (que cobre quase toda a tela) de `MeshStandardMaterial` para `MeshLambertMaterial`, mantendo a resolução (razão 1,79). Se for preciso mais folga, o próximo passo é baixar `PIXELS_MAXIMOS` em `src/scene/cena.ts`. São 5 chamadas de desenho por quadro. Memória após uma partida (antes da troca de material): cerca de 340 MB (PSS).
 
+Com sons, partículas, contorno da vez e zoom (29/12/2026, Rápido com 4 jogadores, 30 s por orientação, sem os quadros da escolha de peão):
+
+| Situação | Mediana | p95 | p99 | Média |
+|---|---|---|---|---|
+| Em pé | 11,2 ms | 22,4 ms | 33,5 ms | 15,1 ms |
+| Deitado | 11,2 ms | 22,4 ms | 22,5 ms | 14,0 ms |
+
+No mesmo dia: sons criados sem erro, partida parada e áudio suspenso ao minimizar, "Continuar partida" igual ao estado salvo depois de encerrar o processo, pinça e botão "Vista padrão", teclado em pé e deitado. O som não foi ouvido por uma pessoa. No console aparece `Error injecting safe area CSS`, do script nativo do `SystemBars` do Capacitor.
+
 ### Partida por toque
 
 Uma partida completa (rápido, 1 pessoa contra 1 robô) foi montada nas telas e jogada só com toques (`adb input tap`), com o giro para deitado no meio; o robô venceu. Os toques vieram de um script, então o conforto do toque com o dedo ainda precisa ser avaliado por uma pessoa. A rotação do aparelho foi devolvida ao estado original.
@@ -113,8 +125,5 @@ Capturas: `piloto/aparelho-em-pe.png` e `piloto/aparelho-deitado.png`.
 
 ## Pendências
 
-- Ligar `sortearPrimeiro` em `src/partida/main.ts` (quem começa ainda é o primeiro assento).
 - Pausa e resultado das telas (`criarPausa`, `criarResultado`): hoje a partida usa janelas próprias.
-- O andamento se perde ao fechar o app.
-- Sons e animações extras.
 - Ícone próprio.

@@ -36,3 +36,5 @@
 - Versão com sons, zoom e salvamento gerada (293 testes); instalação e conferência no tablet em andamento.
 - Novo pedido: música de fundo com escolha no início, botões de efeitos e de música no tabuleiro e volumes separados. Tira "música" da lista de cortes do plano 001. Pesquisa de faixas em andamento; a implementação começa depois da junção da Onda 0, porque mexe em `src/efeitos`, `src/partida` e `jogo.html`.
 - Rápido com 2 peões juntado no `main`; difícil vence o médio em 53,8% a 62,6% das partidas. Na junção da Onda 0, usar `peoesParaVencer` em `src/engine/validar.ts` e no texto de vitória de `src/partida/main.ts`.
+- Onda 0 juntada no `main` com o Rápido de 2 peões: sons, animações, zoom, salvar e retomar, sorteio de quem começa. Permissão VIBRATE acrescentada (sem ela a vibração não funciona no app). Falta o usuário ouvir os sons e sentir a pinça.
+- Teste longo que não devolve a vez ao Node por 60 s derruba o Vitest ("Timeout calling onTaskUpdate") mesmo passando. A força dos robôs foi dividida em 4 arquivos por isso.
