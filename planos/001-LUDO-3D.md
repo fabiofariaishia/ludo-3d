@@ -7,7 +7,7 @@
 | Nº de ondas | 10 (as ondas 1, 5, 6, 7 e 8 podem começar juntas) |
 | Alteração de schema | nenhuma; os formatos em `localStorage` não mudam |
 | Confiança geral | alta, com pendências separadas no fim |
-| Status | PRONTO (aguarda a aprovação do usuário) |
+| Status | APROVADO |
 
 - **Arquivo:** `./planos/001-LUDO-3D.md`
 - **Reescrito em:** 29/12/2026
@@ -34,6 +34,7 @@ Telas, partida 3D, Capacitor 8, sons, animações, zoom, salvar e retomar, sorte
 - 29/12/2026: plano reescrito só com o que falta. O usuário pediu o botão voltar imediatamente, e ele saiu das ondas.
 - 29/12/2026: na releitura, `tsc` sem erros e 344 testes passando em 157 s, com 4 workers e outra tarefa na máquina.
 - 29/12/2026: checker reconferiu e pediu 3 correções de texto, aplicadas como ele escreveu. As 13 anteriores estão atendidas, e os before conferem.
+- 29/12/2026: aprovado pelo usuário. A chave de assinatura fica numa pasta particular fora do repositório, com cópia em pasta privada do Drive; o caminho não é publicado.
 
 ### Destino das 13 correções
 1. **Onda 0:** concluída, saiu do plano.

@@ -45,3 +45,4 @@
 - Visto no tablet: o botão voltar do Android sai do app a partir de Nova partida. Já previsto no plano (Itens 8.4 e 11).
 - Planner atualizando o plano 001 com o que já foi feito e as 13 correções do checker.
 - Botão voltar do Android corrigido (`src/plataforma/voltar.ts`, `@capacitor/app` 8.1.3): fecha diálogo, painel ou aviso; nas telas internas volta ao início; no início manda o app para segundo plano; na partida pergunta antes de sair e, com o fim decidido, vai ao menu. No navegador, Esc faz o papel do voltar. Conferido no Chrome sem erros no console; suíte com 344 testes.
+- Plano 001 aprovado pelo usuário; execução iniciada. Ao terminar, avisar a outra sessão do usuário (outro jogo de tabuleiro) para avaliar o que pode reaproveitar.
