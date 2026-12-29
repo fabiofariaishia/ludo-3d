@@ -1361,7 +1361,7 @@ flowchart LR
     O9 --> O10["10 Tablet e 1.0"]
 ```
 
-### Onda 1 — Base — Estado: em execução · Confiança: alta
+### Onda 1 — Base — Estado: passou · Confiança: alta
 - **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda1-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda1-t1.basetree`
 - **Objetivo:** dependência, cor e contrato da plataforma prontos.
 - **Arquivos:** `package.json`, `package-lock.json`, `.gitignore`, `src/shared/tokens.css`, `src/plataforma/aparelho.ts`, `tests/plataforma/aparelho.test.ts`, `android/app/capacitor.build.gradle`, `android/capacitor.settings.gradle`.
@@ -1398,7 +1398,7 @@ flowchart LR
 - **Depende de:** 1. **Paralelizável com:** 2, 3 e 5 a 8.
 - **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim.
 
-### Onda 5 — Música — Estado: em execução · Confiança: alta
+### Onda 5 — Música — Estado: passou · Confiança: alta
 - **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda5-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda5-t1.basetree`
 - **Objetivo:** menos tempo com duas faixas na memória.
 - **Arquivos:** `src/musica/tocador.ts`, `tests/musica/tocador.test.ts`.

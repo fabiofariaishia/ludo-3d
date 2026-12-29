@@ -44,6 +44,8 @@ const ENTRADA = 0.8;
 const SAIDA = 0.4;
 /** Mistura entre uma faixa e a seguinte, no modo "Variar". */
 const CRUZA = 3;
+/** Segundos antes da mistura para decodificar a seguinte: folga para o aparelho lento. */
+const ANTECEDENCIA = 15;
 const NA_VITORIA = 0.45;
 const GESTOS = ['pointerdown', 'pointerup', 'keydown'];
 
@@ -85,6 +87,7 @@ export function criarMusica(opcoes: OpcoesMusica = {}): Musica {
   let falhou: string | null = null;
   /** Invalida cargas que ficaram para trás. */
   let geracao = 0;
+  let espera: ReturnType<typeof setTimeout> | undefined;
   let retomada: Posicao | null = null;
   const guardadas = new Map<string, Promise<AudioBuffer>>();
 
@@ -171,6 +174,7 @@ export function criarMusica(opcoes: OpcoesMusica = {}): Musica {
 
   function parar(): void {
     geracao++;
+    clearTimeout(espera);
     carregando = null;
     const onde = posicao();
     if (onde) retomada = onde;
@@ -179,8 +183,18 @@ export function criarMusica(opcoes: OpcoesMusica = {}): Musica {
     antigos.forEach(silenciar);
   }
 
-  /** No "Variar", a seguinte fica agendada no relógio do áudio: minimizar não atrapalha. */
-  function agendarProxima(de: Toque, tentativas = faixas.length): void {
+  /** No "Variar", duas faixas decodificadas passam de 100 MB: a seguinte só entra perto do fim. */
+  function agendarProxima(de: Toque): void {
+    clearTimeout(espera);
+    if (atual !== de || !audio || carregando) return;
+    const falta = de.zero + de.duracao - CRUZA - ANTECEDENCIA - audio.contexto.currentTime;
+    // com o app minimizado o relógio do áudio para e este não: confere de novo, sem pressa
+    if (falta > 0) espera = setTimeout(() => agendarProxima(de), Math.max(1, falta) * 1000);
+    else carregarProxima(de);
+  }
+
+  /** Depois de carregada, fica agendada no relógio do áudio. */
+  function carregarProxima(de: Toque, tentativas = faixas.length): void {
     const g = geracao;
     const id = proximaDaFila(de.id);
     const valida = () => g === geracao && atual === de && !proxima;
@@ -194,8 +208,13 @@ export function criarMusica(opcoes: OpcoesMusica = {}): Musica {
         de.ganho.gain.linearRampToValueAtTime(0, Math.max(inicio, fim));
       })
       .catch(() => {
-        if (valida() && tentativas > 1) agendarProxima(de, tentativas - 1);
+        if (valida() && tentativas > 1) carregarProxima(de, tentativas - 1);
       });
+  }
+
+  /** A escolha nova não entrou: o "Variar" que segue tocando volta a preparar a seguinte. */
+  function retomarEspera(): void {
+    if (atual?.variando && !proxima) agendarProxima(atual);
   }
 
   /** Leva o áudio ao que os ajustes e o estado da página pedem. */
@@ -212,10 +231,13 @@ export function criarMusica(opcoes: OpcoesMusica = {}): Musica {
         // voltou para a que já toca antes de a outra carregar
         geracao++;
         carregando = null;
+        retomarEspera();
       }
       return;
     }
     const g = ++geracao;
+    // a seguinte do "Variar" não entra enquanto a escolha nova carrega
+    clearTimeout(espera);
     carregando = escolha;
     const id = variando ? (retomada && faixas.includes(retomada.faixa) ? retomada.faixa : proximaDaFila(atual?.id)) : escolha;
     buffer(id)
@@ -235,6 +257,7 @@ export function criarMusica(opcoes: OpcoesMusica = {}): Musica {
         if (g !== geracao) return;
         carregando = null;
         falhou = escolha;
+        retomarEspera();
       });
   }
 

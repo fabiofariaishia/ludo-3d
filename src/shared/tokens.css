@@ -10,4 +10,6 @@
   --tinta: #1d2433;
   --raio: 20px;
   --toque-min: 48px;
+  /* Borda do tabuleiro, igual no início e na partida. */
+  --moldura: #0f6fd1;
 }
