@@ -16,7 +16,7 @@ let rascunho: Rascunho | undefined;
 
 const RESUMO_MODO: Record<Modo, string> = {
   classico: 'Todos começam na base. A partida completa.',
-  rapido: 'Começa com 2 peões na saída. Mais curta.',
+  rapido: 'Começa com 2 peões na saída. Vence quem levar 2 ao centro.',
 };
 
 export function telaPartida(): Tela {

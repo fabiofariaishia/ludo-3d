@@ -16,6 +16,7 @@ type Regra = [titulo: string, texto: string, ilustracao: () => Node[]];
 
 const tabuleiro = () => [peca(tabuleiroSVG(), 'mini-tabuleiro')];
 const vencer: Regra = ['Vença', 'Ganha quem levar os 4 peões ao centro. É preciso tirar o número exato para entrar.', tabuleiro];
+const vencerRapido: Regra = ['Vença', 'Ganha quem levar 2 peões ao centro. É preciso tirar o número exato para entrar.', tabuleiro];
 const capturar: Regra = ['Capture', 'Caiu na casa de um adversário? Ele volta para a base.', () => [peca(peaoSVG('azul')), sinal(), peca(peaoSVG('vermelho'), 'tombado')]];
 const seguras: Regra = ['Casas seguras', 'Nas estrelas e nas casas de saída ninguém é capturado.', () => [peca(estrela), peca(peaoSVG('verde'))]];
 const tres: Regra = ['Cuidado com o 6', 'O 6 dá nova jogada, mas o terceiro 6 seguido passa a vez sem mover.', () => [dado(6), dado(6), dado(6)]];
@@ -29,7 +30,7 @@ const REGRAS: Record<Modo, Regra[]> = {
   rapido: [
     ['Já comece jogando', 'Cada jogador começa com 2 peões na casa de saída. Os outros 2 saem com 6.', () => [peca(peaoSVG('vermelho')), peca(peaoSVG('vermelho'))]],
     ['Ganhe jogadas', 'Capturar um adversário ou chegar ao centro dá nova jogada.', () => [peca(peaoSVG('azul')), sinal(), dado(5)]],
-    tres, capturar, seguras, vencer,
+    tres, capturar, seguras, vencerRapido,
   ],
 };
 
