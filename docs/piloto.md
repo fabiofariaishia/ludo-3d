@@ -30,7 +30,7 @@ Desempenho: o tabuleiro é uma malha só, os 16 peões são uma malha instanciad
 
 ## Interpretações das regras
 
-Valem as de `decisoes.md`. Onde o texto não decidia, ficou assim (conferir com o usuário):
+Valem as de `decisoes.md`, que já registra a aprovação dos detalhes (auditoria de 29/12/2026). O motor segue assim:
 
 - Bloqueio: a dupla barra só os adversários; eles não passam nem param ali, inclusive na própria saída.
 - Sem bloqueio, cair numa casa comum captura todos os adversários que estiverem nela.
