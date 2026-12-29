@@ -79,7 +79,7 @@ async function percorrer(medida, viewport, soInicio = false) {
   const foto = async (nome, inteira = true) => {
     await pagina.evaluate(() => document.fonts.ready);
     await conferir(nome);
-    if (!querida(nome)) return;
+    if (!querida(`${nome}-${medida}`)) return;
     // Para mostrar o conteúdo inteiro, a janela cresce até a altura da página
     // (o rodapé fixo fica no fim, e não no meio da imagem).
     const altura = inteira ? await pagina.evaluate(() => document.documentElement.scrollHeight) : viewport.height;
@@ -144,7 +144,7 @@ async function percorrer(medida, viewport, soInicio = false) {
   await foto('06-partida-fim', false);
   await pagina.evaluate(() => window.scrollTo(0, 0));
 
-  const campo = (cor) => pagina.getByRole('textbox', { name: `Nome do convidado no ${cor}` });
+  const campo = (cor) => pagina.getByRole('textbox', { name: `Seu nome, ${cor}` });
   await botao('Mais pessoas').click();
   assert.equal(await pagina.locator('.lugar-cartao.humano').count(), 2);
   await campo('vermelho').click();
@@ -198,6 +198,17 @@ async function percorrer(medida, viewport, soInicio = false) {
   assert.deepEqual(config.regras, { modo: 'rapido', sairComUm: false, bloqueio: true, bonus: true });
   await pagina.goBack();
   await pagina.goto(`${base}#/`);
+
+  // A última montagem volta ao reabrir o app, e o atalho mantém o nome.
+  await pagina.reload();
+  await menu('Jogar');
+  assert.equal(await campo('vermelho').inputValue(), 'Lia');
+  assert.equal(await pagina.getByRole('radio', { name: /Rápido/ }).getAttribute('aria-checked'), 'true');
+  assert.equal(await pagina.getByRole('switch', { name: /Bloqueio/ }).getAttribute('aria-checked'), 'true');
+  await botao('Mais pessoas').click();
+  await botao('Eu contra 3 robôs').click();
+  assert.equal(await campo('vermelho').inputValue(), 'Lia');
+  await voltar();
 
   await menu('Como jogar');
   await foto('10-como-jogar');

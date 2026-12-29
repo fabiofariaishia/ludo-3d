@@ -2,7 +2,7 @@ import { CORES, urlDaPartida, type Cor, type Modo, type Nivel } from '../../shar
 import { interruptor, segmentos } from '../componentes/controles';
 import { abrirDialogo } from '../componentes/dialogo';
 import { MAX_NOME } from '../armazenamento';
-import { jogadoresSalvos, type Tela } from '../contexto';
+import { guardarMontagem, jogadoresSalvos, montagemSalva, type Tela } from '../contexto';
 import { NOME_COR, SIMBOLO_COR } from '../cores';
 import { desenho, h } from '../dom';
 import { ICONES, peaoSVG } from '../desenhos';
@@ -22,13 +22,14 @@ const RESUMO_MODO: Record<Modo, string> = {
 export function telaPartida(): Tela {
   const jogadores = jogadoresSalvos();
   if (!rascunho) {
-    rascunho = { assentos: distribuirAssentos(1, 3, []), regras: regrasDoModo('classico'), nomes: {} };
+    rascunho = montagemSalva(jogadores) ?? { assentos: distribuirAssentos(1, 3, []), regras: regrasDoModo('classico'), nomes: {} };
   } else {
     // Quem foi excluído vira convidado.
     for (const cor of CORES) {
       const a = rascunho.assentos[cor];
       if (a.tipo === 'humano' && a.jogadorId && !jogadores.some((j) => j.id === a.jogadorId)) {
         rascunho.assentos[cor] = { tipo: 'humano', jogadorId: null };
+        delete rascunho.nomes?.[cor];
       }
     }
   }
@@ -43,7 +44,9 @@ export function telaPartida(): Tela {
 
   function iniciar(): void {
     const montagem = montarConfig(r, jogadores);
-    if (montagem.ok) window.location.href = urlDaPartida(montagem.config);
+    if (!montagem.ok) return;
+    guardarMontagem(r);
+    window.location.href = urlDaPartida(montagem.config);
   }
 
   function mudar(assentos: Rascunho['assentos']): void {
@@ -95,8 +98,8 @@ export function telaPartida(): Tela {
   /** Campo de nome no próprio cartão. Enter ou OK confirmam e fecham o teclado. */
   function campoNome(cor: Cor): HTMLElement {
     const campo: HTMLInputElement = h('input', {
-      type: 'text', maxlength: MAX_NOME, placeholder: 'Nome do convidado', 'data-foco': `${cor}-nome`,
-      'aria-label': `Nome do convidado no ${NOME_COR[cor].toLowerCase()}`,
+      type: 'text', maxlength: MAX_NOME, placeholder: 'Seu nome', 'data-foco': `${cor}-nome`,
+      'aria-label': `Seu nome, ${NOME_COR[cor].toLowerCase()}`,
       autocomplete: 'off', autocorrect: 'off', autocapitalize: 'sentences', spellcheck: 'false', enterkeyhint: 'done',
       oninput: () => (nomes[cor] = campo.value),
       onfocus: () => mostrarAcimaDoTeclado(campo),
@@ -204,7 +207,7 @@ export function telaPartida(): Tela {
 
   const contraRobos = h('button', {
     type: 'button', class: 'botao azul atalho',
-    onclick: () => mudar(distribuirAssentos(1, 3, [])),
+    onclick: () => mudar(distribuirAssentos(1, 3, [], r.assentos)),
   }, 'Eu contra 3 robôs');
 
   pintar();
