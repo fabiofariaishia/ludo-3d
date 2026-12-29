@@ -1,394 +1,393 @@
-# 001 - Ludo 3D: do piloto à versão 1.0
-**Status:** PLANEJANDO
-**Modo:** LEVE
+# 001 - Ludo 3D: o que falta para a versão 1.0
 
-## Histórico
-- 29/12/2026: rascunho gravado.
-- 29/12/2026: piloto e telas no `main` (75 testes, build ok). Before completados com código real.
-- 29/12/2026: o usuário antecipou sons e animações. Criados o Item 15 e a Onda 0; Ondas 2, 4 e 5 reduzidas.
-- 29/12/2026: nome digitável para convidados e rodapé de "Começar partida" saíram da Onda 3. Estão em execução em `D:\projetos\jogo_ludo-telas`.
-- 29/12/2026: Capacitor e sons juntados no `main`. API real dos sons: `src/efeitos/tipos.ts` (tem também `suaVez()` e `duracaoMs`).
-- 29/12/2026: a pedido do usuário, salvar e retomar a partida foi antecipado para a Onda 0 (Itens 1, 7.2, 7.4, 8.1 e a parte de retomada dos Itens 4 e 11); as Ondas 1, 2, 3 e 6 só conferem essa parte.
-- 29/12/2026: a pedido do usuário, auditoria independente das regras em `../jogo_ludo-regras`.
-- 29/12/2026: checker devolveu com 13 correções (`001-LUDO-3D/agentes/f3-checker.md`), sem mudar o desenho. Serão aplicadas de uma vez, depois da junção da Onda 0, das telas, do piloto e da auditoria.
-- Falta: aplicar as correções e reconferir.
+| Métrica | Valor |
+|---|---|
+| Escopo | plano + implementação |
+| Modo | LEVE (um planner e um checker) |
+| Nº de ondas | 10 (as ondas 1, 5, 6, 7 e 8 podem começar juntas) |
+| Alteração de schema | nenhuma; os formatos em `localStorage` não mudam |
+| Confiança geral | alta, com pendências separadas no fim |
+| Status | PLANEJANDO (falta o checker reconferir) |
+
+- **Arquivo:** `./planos/001-LUDO-3D.md`
+- **Reescrito em:** 29/12/2026
+- **Pedido original:** Ludo 3D para telefones e tablets Android, de 2 a 4 jogadores, pessoas ou robôs. Este documento cobre só o que falta até a 1.0.
+- **Critério de pronto:** APK 1.0.0 assinado e aprovado pelo verificador, CI verde, partida completa no Redmi Pad 2 e aceite do usuário.
+- **Contratos dos agentes:** `~/.claude/skills/plano-multiagente-ondas/references/agentes.md`
+- **Retornos dos agentes:** `./planos/001-LUDO-3D/agentes/`
+- **Base dos trechos before:** commit `652d905` mais a implementação do botão voltar, lida na pasta de trabalho **ainda sem commit**: `package.json`, `src/plataforma/voltar.ts`, `src/ui/main.ts`, `src/partida/main.ts` e `src/partida/hud.ts`. Se ela mudar antes do commit, localizar pelo texto.
+
+## Já entregue (fora das ondas)
+Telas, partida 3D, Capacitor 8, sons, animações, zoom, salvar e retomar, sorteio de quem começa, Rápido com 2 peões, auditoria das regras, nomes digitados, última montagem, 11 músicas, volumes separados, permissão VIBRATE e tela cheia. O **botão voltar** está em conclusão pelo orquestrador.
 
 ## TL;DR
-- Ordem: **piloto testado → (0, 1 e 9) → (2, 3, 4, 6, 7 e 8) → 10 → 11**. A Onda 5 já está em execução.
-- A **Onda 0** entrega sons e animações e congela a API da `Cena`. Por isso partida (2) e cena (4) seguem em paralelo depois.
-- A Onda 1 instala os plugins e cria os contratos que faltam. São três plugins: App, Haptics e Keep Awake.
-- Acabamento incluído: Fredoka na partida, molduras iguais, símbolos em bases e peões, botão de pausa e rodapé que não cobre regras.
-- O tablet tem fila própria: a medição começa já, e nada sem aparelho espera por ela.
+- A partida passa a usar a pausa e o resultado das telas, com um só controle de parada.
+- O tabuleiro ganha símbolos por cor, a moldura azul do início e qualidade automática em aparelhos lentos.
+- Cada peão jogável ganha um botão numerado, que também serve ao TalkBack.
+- O app ganha ícone, abertura, assinatura, CI, E2E, manual e material da loja.
+- O fim é em série: integração, APK assinado e tablet.
+
+## Histórico
+- 29/12/2026: primeira versão do plano, com 11 ondas.
+- 29/12/2026: checker devolveu com 13 correções (`agentes/f3-checker.md`).
+- 29/12/2026: Onda 0, piloto, telas, regras e música foram para o `main`.
+- 29/12/2026: plano reescrito só com o que falta. O usuário pediu o botão voltar imediatamente, e ele saiu das ondas.
+- 29/12/2026: na releitura, `tsc` sem erros e 344 testes passando em 157 s, com 4 workers e outra tarefa na máquina.
+
+### Destino das 13 correções
+1. **Onda 0:** concluída, saiu do plano.
+2. **Onda 1 sobrescrevendo a retomada:** ela não toca mais em `retomada.ts`.
+3. **Dependências:** refeitas. O segundo plano fica no Item 4.
+4. **Zoom:** já existe. Os números dos peões acompanham a vista (Itens 6 e 7).
+5. **Contrato de som:** já existe em `src/efeitos/tipos.ts`; não há cópia.
+6. **Reduzir movimento:** já aplicado em `src/partida/ajustes.ts:9`.
+7. **Testes que não rodavam:** dependências injetadas, sem DOM. O E2E usa nomes literais.
+8. **Build sem arquivos web:** a ordem completa está no Item 16.
+9. **Chave:** Itens 2 e 14 e manual.
+10. **Troca de assinatura no tablet:** Onda 10 e Riscos.
+11. **Tela cheia:** adotada.
+12. **Trechos antigos:** todos relidos.
+13. **Regras sem dono:** auditoria encerrada. Nenhuma onda altera `src/engine/**` ou `src/bot/**`.
 
 ## Decisões
 | Tema | Alternativas | Escolha e motivo |
 |---|---|---|
-| Paralelismo | fatias por funcionalidade; contratos primeiro e dono por pasta | **Dono por pasta.** Em fatias, som, pausa e salvamento disputariam `partida.ts`. |
-| Sons e animações | dentro das Ondas 2 e 4; onda antecipada | **Antecipada**, a pedido do usuário. Ela mexe em `partida.ts`, `main.ts` e `cena.ts`, por isso vem antes da 2 e da 4. |
-| Pausa e velocidade | controlar em `Partida`; controlar no relógio da `Cena` | **Relógio da `Cena`.** Toda animação e espera já passa por `animar()`. |
-| Símbolos | novo `SIMBOLOS`; `SIMBOLO_COR` existente | **`SIMBOLO_COR`**, de `src/ui/cores.ts`. Remove a cópia `FORMAS` da HUD. |
-| Navegação | página única; duas páginas | **Duas.** É o contrato atual e libera a memória 3D ao sair. |
-| Salvamento | Preferences; `localStorage` | **`localStorage`.** Já é usado e é síncrono. A semente vai junto: perder a última gravação repete os mesmos dados. |
-| Som | arquivos; síntese WebAudio | **Síntese.** Sem licenças nem peso. |
-| Qualidade gráfica | opção manual; automática | **Automática**, com `?qualidade=` só para teste. |
+| Segundo plano | `visibilitychange`; plugin App | **Plugin no app, página no navegador, nunca os dois.** `visibilitychange` já funcionou no tablet e é o plano B se o plugin falhar. |
+| Pausa | cada parte se pausa; um controlador | **Um controlador**, que soma os motivos "pausa" e "segundo plano". Voltar ao app não encerra uma pausa aberta. |
+| Volta do segundo plano | abrir a pausa; seguir | **Seguir do mesmo ponto**, como hoje. |
+| Tela acesa | Wake Lock da página; Keep Awake | **Keep Awake 8.0.1.** Só liga e desliga `FLAG_KEEP_SCREEN_ON`, sem permissão. |
+| Vibração | Haptics; `navigator.vibrate` | **Manter `navigator.vibrate`.** A permissão já está no manifesto. |
+| Áreas seguras | novas variáveis; `env()` atual | **Manter `env()`.** O `SystemBars` já trata os dois casos (ver Descobertas). Resta testar com recorte de câmera. |
+| Qualidade gráfica | menu; níveis salvos; queda automática | **Queda automática na sessão.** O tablet mede 11,2 ms de mediana e não precisa dela; é proteção para aparelhos mais fracos. |
+| "Variar" | deixar; adiar a segunda faixa; transmitir | **Adiar a segunda faixa.** Mantém a mistura de 3 s e encurta o tempo com duas na memória. |
+| Splash | plugin; tema nativo | **Tema nativo**, sem dependência nova. |
 | Assinatura | segredo no GitHub; local | **Local.** O repositório é público. |
-| Splash | plugin; tema nativo | **Tema nativo.** O 3D da partida não carrega na abertura. |
-| Backup do Android | ligado; desligado | **Desligado.** Os nomes não vão para o Google Drive. |
+| Backup do Android | ligado; desligado | **Desligado.** Os nomes digitados não vão para a nuvem. |
 
-**Cortado da 1.0:** online, música, estatísticas, conquistas, outros idiomas, modos relâmpago/tempo/dois dados, tela cheia imersiva, trava de orientação, anúncios, telemetria e publicação automática.
+**Cortado da 1.0:** Haptics, menu de qualidade, AVD de tablet API 36, script agregador de verificação, online, estatísticas, conquistas, outros idiomas, novos modos, anúncios, telemetria e publicação automática.
 
 ## Descobertas que zeraram ambiguidade
-Fontes do Capacitor lidas nos pacotes 8.x baixados do npm:
-- **Botão voltar:** `AppPlugin.java` usa `OnBackPressedCallback`, compatível com o target 36, em que `onBackPressed` não é mais chamado. Sem ouvinte, ele executa `webView.goBack()`.
-- **Troca de página:** `BridgeWebViewClient.onPageStarted` chama `bridge.reset()`, que remove todos os ouvintes. Cada página precisa registrar os seus.
-- **Áreas seguras:** `SystemBars` já vem no core e, por padrão, injeta `--safe-area-inset-*`. No Android 16 não há como recusar edge-to-edge.
-- **Áudio:** `Bridge.java:650` libera áudio sem gesto do usuário.
-- **Vibração:** o plugin Haptics já declara `VIBRATE`.
-- **Template Capacitor 8:** min 24, compile/target 36, AGP 8.13.0, Gradle 8.14.3 e Java 21. SDK 36 e build-tools 35.0.0 estão instalados.
-- **16 KB:** não há `.so` no `@capacitor/android` nem nos plugins escolhidos. App só Java/Kotlin já atende. A página oficial cita hoje 01/02/2027 para atualizações; tratamos como obrigatório desde já.
-- **Telas ≥600dp com target 36:** bloqueio de orientação é ignorado (jogos podem ser exceção), coerente com o layout adaptável.
-- **Google Play:** target 36 para apps novos desde 31/08/2026. Conta pessoal criada após 13/11/2023 precisa de teste fechado com 12 pessoas por 14 dias seguidos.
-- **Verificação de desenvolvedor:** já vale no Brasil para lojas participantes. Instalação direta ainda não é afetada, a expansão global vem em 2027, e adb continua livre.
-- **Motor:** `Evento` em `src/engine/tipos.ts:36-46` confirma o Item 4. O estado é JSON e inclui `semente`, que no online fica só no servidor.
-- **Retomada:** `Partida.jogar()` decide pela `fase` do estado (`partida.ts:44-50`). Recomeçar em `rolar` ou `mover` já funciona sem outro fluxo.
-- **Bateria:** a `Cena` para o `requestAnimationFrame` quando não há animação nem destaque (`cena.ts:155`). O limite de 30 qps parado foi descartado.
-- **Resolução:** já há teto de 2,6 milhões de pixels (`cena.ts:25`). No tablet, a proporção cai de 2,25 para cerca de 1,79.
-- **Diálogos na partida:** `* { margin: 0 }` (`estilo.css:1-3`) anula a centralização nativa do `<dialog>`. O Item 7 corrige.
-- **Permissões:** o piloto removeu `INTERNET`. Falta comprovar no tablet que o app abre assim.
+- **Áreas seguras:** com WebView 140 ou mais novo, `SystemBars.java` repassa as margens à página. Nos mais antigos, aplica o espaço por fora e zera as margens. Nos dois casos o `env()` atual serve.
+- **Atividade:** `BridgeActivity.java:97` avisa "ativo" em `onResume`, e `:118` avisa "inativo" em `onStop`. É isso que o evento `appStateChange` repassa.
+- **Diálogos:** `src/partida/estilo.css:1-5` zera as margens e tira a centralização do `<dialog>`.
+- **Ajustes duplicados:** `som-controles.ts:17` guarda uma cópia própria. Sem sincronizar, um ajuste feito na pausa seria desfeito pelo próximo toque no som.
+- **Memória do "Variar":** decodificadas em 48 kHz estéreo, as faixas ocupam de 9 a 63 MB. O pior par (Polca e Caixinha) soma cerca de 113 MB. Hoje a segunda é decodificada logo no início da primeira.
+- **Contexto gráfico:** ao recuperar o contexto, o Three.js refaz o próprio estado (`onContextRestore`), mas nada redesenha o mapa de ambiente gerado na GPU.
+- **SDK:** API 36 e build-tools 35.0.0 estão instalados; não há `android/local.properties` nem `ANDROID_HOME` definidos.
+
+## Fluxo: hoje e depois
+```mermaid
+flowchart LR
+    subgraph Hoje
+      A["X ou voltar"] --> B["Janela própria: sair?"]
+      C["Segundo plano"] --> D["visibilitychange"]
+    end
+    subgraph Depois
+      E["Pausar ou voltar"] --> G["Andamento"]
+      F["Segundo plano pelo plugin"] --> G
+      G --> H["Cena, música, efeitos e tela acesa"]
+    end
+```
 
 ## Cenários
-| Cenário | Situação |
+| Cenário | Resultado esperado |
 |---|---|
-| Abrir `jogo.html?config=` ⭐ | referência; passa a salvar e trocar a URL por `?retomar=1` |
-| Recarregar ou app encerrado pelo sistema 🆕 | restaura a partida, em vez de criar outra |
-| Voltar na partida 🆕 | abre pausa; na pausa, fecha; no resultado, vai ao início |
-| Voltar nas telas 🆕 | tela anterior; no início, minimiza |
-| Save inválido ou antigo 🆕 | descartado sem erro; "Continuar" não aparece |
+| Abrir, recarregar ou retomar ⭐ | igual a hoje |
+| Pausar durante dado, salto ou vez do robô 🆕 | congela e continua do mesmo ponto |
+| Minimizar com a pausa aberta 🆕 | na volta, continua pausado |
+| Voltar na partida 🆕 | fecha confirmação, painel de som ou pausa; sem nada aberto, pausa |
+| Voltar no resultado | vai ao início |
+| Fim da partida 🆕 | classificação completa; a tela pode apagar |
+| Escolher peão 🆕 | por toque no peão ou por botão numerado |
+| WebGL indisponível 🆕 | mensagem e botão Menu |
 
 ---
 
 ## Itens de mudança
 
+### Área A — Base (Onda 1)
 
-### Item 1 — Contrato de retomada e validação · `src/shared/config.ts:41-44`, `src/partida/config.ts:62,81` · Confiança: alta
-`SIMBOLOS` saiu deste item: o símbolo oficial é `SIMBOLO_COR` (`src/ui/cores.ts:5`).
-
-**Before (`src/shared/config.ts`):**
-```ts
-/** As telas abrem a partida em `jogo.html?config=<JSON codificado>`. */
-export function urlDaPartida(config: ConfigPartida): string {
-  return `jogo.html?config=${encodeURIComponent(JSON.stringify(config))}`;
-}
-```
-**After:** o mesmo trecho, seguido de:
-```ts
-
-/** Continua a partida salva. A partida nova troca a própria URL por esta depois do primeiro salvamento. */
-export const URL_RETOMAR = 'jogo.html?retomar=1';
-```
-**Before (`src/partida/config.ts:62` e `:81`):**
-```ts
-function validar(v: unknown): ConfigPartida | null {
-```
-```ts
-      const config = validar(JSON.parse(texto));
-```
-**After:**
-```ts
-export function validarConfig(v: unknown): ConfigPartida | null {
-```
-```ts
-      const config = validarConfig(JSON.parse(texto));
-```
-
-### Item 2 — Áreas seguras e moldura · `src/shared/tokens.css:12-13` · Confiança: alta
-**Before:**
-```css
-  --toque-min: 48px;
-}
-```
-**After:**
-```css
-  --toque-min: 48px;
-  /* Borda do tabuleiro, igual no início e na partida. */
-  --moldura: #0f6fd1;
-  --margem-topo: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
-  --margem-direita: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
-  --margem-base: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-  --margem-esquerda: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
-}
-```
-
-### Item 3 — Proteger a chave · `.gitignore:12` · Confiança: alta
-**Já aplicado:** `keystore.properties` está na linha 12. Nenhuma mudança.
-
-### Item 4 — Contratos entre frentes · `src/shared/contratos.ts` · Confiança: alta
-Conferido contra `src/engine/tipos.ts:36-46`. A interface `Efeitos` não muda e pertence à Onda 5. `ControleCena` e `NivelGrafico` saíram: qualidade é assunto interno da cena. `FATOR_VELOCIDADE` foi para o Item 15.
-
-```ts
-import type { Evento } from '../engine/tipos';
-
-export type Impacto = 'leve' | 'media' | 'forte';
-
-export interface Plataforma {
-  /** O último registrado atende primeiro. Devolve a função que remove. Sem ninguém: minimiza. */
-  aoVoltar(tratar: () => void): () => void;
-  aoMudarAtividade(tratar: (ativo: boolean) => void): () => void;
-  manterTelaAcesa(acesa: boolean): Promise<void>;
-  vibrar(impacto: Impacto): Promise<void>;
-}
-
-export interface Efeitos {
-  definir(ajustes: { som: boolean; vibracao: boolean }): void;
-  /** Vibra só quando `humano` for verdadeiro. */
-  evento(evento: Evento, contexto: { humano: boolean }): void;
-  /** Uma chamada por casa percorrida na animação. */
-  passo(): void;
-  toque(): void;
-  suspender(): void;
-  retomar(): void;
-}
-
-/** Nomes acessíveis fixos: interface, TalkBack e testes E2E. Iguais aos textos já existentes. */
-export const ROTULOS = {
-  lancarDado: 'Lançar o dado',
-  moverPeao: (n: number) => `Mover peão ${n}`,
-  pausar: 'Pausar',
-  continuar: 'Continuar',
-  reiniciar: 'Reiniciar',
-  sair: 'Sair',
-  continuarPartida: 'Continuar partida',
-  jogarDeNovo: 'Jogar de novo',
-  menu: 'Menu',
-} as const;
-```
-- **Dono de `Efeitos`:** se a Onda 5 declarar a interface em `src/efeitos/`, a Onda 1 não a repete: `contratos.ts` só reexporta o tipo. Se a Onda 5 já criar `contratos.ts`, a Onda 1 completa o arquivo.
-- `criarEfeitos` recebe só `Pick<Plataforma, 'vibrar'>`, para funcionar antes dos plugins.
-- A Onda 1 cria versões inertes de `src/plataforma/index.ts` (`criarPlataforma(): Plataforma`) e de `src/shared/retomada.ts`:
-```ts
-export interface PartidaSalva { versao: 1; salvaEm: number; config: ConfigPartida; estado: EstadoJogo }
-export type DepositoPartida = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-export const CHAVE_PARTIDA = 'ludo3d.partida';
-/** Acesso tardio ao localStorage, como em src/ui/contexto.ts. */
-export const depositoPadrao: DepositoPartida;
-export function lerPartida(d?: DepositoPartida): PartidaSalva | null;
-export function salvarPartida(config: ConfigPartida, estado: EstadoJogo, d?: DepositoPartida): boolean;
-export function apagarPartida(d?: DepositoPartida): void;
-```
-
-### Item 5 — Dependências e scripts · `package.json:3-26` · Confiança: alta
-Before lido em `jogo_ludo-piloto`. O arquivo ainda não tem commit: reconferir na junção.
-
+#### Item 1 — Dependência, versão e comandos · `package.json:4`, `:10`, `:13` · Confiança: alta
 **Before:**
 ```json
   "version": "0.1.0",
 ```
 ```json
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
     "test": "vitest run"
-  },
-  "dependencies": {
+```
+```json
     "@capacitor/android": "8.7.2",
-    "@capacitor/core": "8.7.2",
-    "three": "^0.188.0"
-  },
 ```
 **After:**
 ```json
   "version": "1.0.0",
 ```
 ```json
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
     "test": "vitest run",
-    "verificar": "node scripts/verificar.mjs",
     "e2e": "node tests/e2e/rodar.mjs",
     "apk:verificar": "node scripts/verificar-apk.mjs"
-  },
-  "dependencies": {
+```
+```json
     "@capacitor-community/keep-awake": "8.0.1",
     "@capacitor/android": "8.7.2",
-    "@capacitor/app": "8.1.3",
-    "@capacitor/core": "8.7.2",
-    "@capacitor/haptics": "8.0.3",
-    "three": "^0.188.0"
-  },
 ```
-- `scripts/verificar.mjs` (novo) roda ao mesmo tempo `tsc --noEmit`, `vitest run --maxWorkers=3` e `vite build`. Mostra a saída de cada parte e falha se qualquer uma falhar.
-- Depois, `npx cap sync android` e commit de `android/app/capacitor.build.gradle` e `android/capacitor.settings.gradle`.
+Depois: `npm install`, `npm run build` e `npx cap sync android`. Incluir no commit o lock, `android/app/capacitor.build.gradle` e `android/capacitor.settings.gradle`.
 
-### Item 6 — Fundo nativo · `capacitor.config.ts:3-8` · Confiança: alta
-**Já atendido pelo piloto.** Conteúdo lido:
-```ts
-const config: CapacitorConfig = {
-  appId: 'br.com.ludo3d',
-  appName: 'Ludo 3D',
-  webDir: 'dist',
-  backgroundColor: '#17375e',
-};
-```
-Nenhuma mudança. A Onda 1 só confere que o arquivo chegou ao `main`.
-
-### Item 7 — Partida ligada · `src/partida/**`, `jogo.html`, componentes de pausa/resultado · Confiança: alta
-Pré-requisito: Onda 0 integrada. Ela altera `main.ts` e `partida.ts`; localizar os trechos pelo texto, pois as linhas mudam.
-
-**7.1 Botão de pausa e fim da janela antiga · `jogo.html:21-36`**
+#### Item 2 — Proteger chaves · `.gitignore:11` · Confiança: alta
 **Before:**
+```
+*.keystore
+```
+**After:**
+```
+*.keystore
+*.p12
+*.pfx
+*.pem
+```
+
+#### Item 3 — Cor única da moldura · `src/shared/tokens.css:12` · Confiança: alta
+**Before:**
+```css
+  --toque-min: 48px;
+```
+**After:**
+```css
+  --toque-min: 48px;
+  /* Borda do tabuleiro, igual no início e na partida. */
+  --moldura: #0f6fd1;
+```
+
+#### Item 4 — Tela acesa e segundo plano · `src/plataforma/aparelho.ts` (novo) · Confiança: alta
+**Before:** o arquivo não existe. Hoje quem trata é `src/partida/atividade.ts:19`:
+```ts
+  doc.addEventListener('visibilitychange', conferir);
+```
+**After:**
+```ts
+/** Tela acesa e segundo plano: no app, pelos plugins; no navegador, pela própria página. */
+import { App } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
+import { KeepAwake } from '@capacitor-community/keep-awake';
+
+/** Uma única fonte por ambiente. Informa também o estado atual, logo ao ligar. */
+export function ouvirAtividade(
+  tratar: (ativo: boolean) => void,
+  nativo = Capacitor.isNativePlatform(),
+  app: Pick<typeof App, 'addListener' | 'getState'> = App,
+  doc: Pick<Document, 'hidden' | 'addEventListener'> = document,
+): void {
+  if (nativo) {
+    void app.addListener('appStateChange', ({ isActive }) => tratar(isActive));
+    void app.getState().then(({ isActive }) => tratar(isActive));
+    return;
+  }
+  doc.addEventListener('visibilitychange', () => tratar(!doc.hidden));
+  tratar(!doc.hidden);
+}
+
+/** O sinal fica na janela do Android e sobrevive à troca de página: quem liga precisa desligar. */
+export function manterTelaAcesa(acesa: boolean): void {
+  if (!Capacitor.isNativePlatform()) return;
+  void (acesa ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => {});
+}
+```
+Teste (`tests/plataforma/aparelho.test.ts`): no modo nativo, só o plugin é ouvido; no navegador, só a página; o estado inicial chega nos dois.
+
+### Área B — Partida (Onda 2)
+
+#### Item 5 — Controle único de parada · `src/partida/atividade.ts:1-21` · Confiança: alta
+**Before:**
+```ts
+export function pausarAoOcultar(
+  doc: Pick<Document, 'hidden' | 'addEventListener'>,
+  cena: { pausar(): void; continuar(): void },
+  efeitos: { suspender(): void; retomar(): void },
+): void {
+```
+**After (arquivo inteiro):**
+```ts
+/** O único lugar que para e retoma a partida: pausa e segundo plano se somam. */
+interface Audio {
+  suspender(): void;
+  retomar(): void;
+}
+interface Partes {
+  cena: { pausar(): void; continuar(): void };
+  musica: Audio;
+  efeitos: Audio;
+  telaAcesa: (acesa: boolean) => void;
+}
+
+export function criarAndamento({ cena, musica, efeitos, telaAcesa }: Partes) {
+  let pausada = false;
+  let oculta = false;
+  let acabou = false;
+  let parada = false;
+
+  const conferir = () => {
+    const parar = pausada || oculta;
+    if (parar !== parada) {
+      parada = parar;
+      if (parar) {
+        cena.pausar();
+        musica.suspender();
+      } else {
+        musica.retomar();
+        cena.continuar();
+      }
+    }
+    telaAcesa(!parar && !acabou);
+  };
+  conferir();
+
+  return {
+    /** Os efeitos seguem ligados, para os botões da pausa terem som. */
+    pausar(sim: boolean): void {
+      pausada = sim;
+      conferir();
+    },
+    ocultar(sim: boolean): void {
+      if (sim === oculta) return;
+      oculta = sim;
+      if (sim) efeitos.suspender();
+      else efeitos.retomar();
+      conferir();
+    },
+    /** Partida terminada: a tela já pode apagar. */
+    encerrar(): void {
+      acabou = true;
+      conferir();
+    },
+  };
+}
+```
+Testes: pausar, ocultar e reaparecer mantém parado; continuar retoma uma única vez; encerrar libera a tela.
+
+#### Item 6 — Página e HUD · `jogo.html:11-32`, `src/partida/hud.ts` · Confiança: alta
+**Before (`jogo.html:11`, `:16`, `:20-22`):**
+```html
+    <canvas id="cena" aria-label="Tabuleiro de Ludo"></canvas>
+```
+```html
+        <button id="lancar" type="button" aria-label="Lançar o dado" disabled></button>
+```
 ```html
       <button id="sair" type="button" aria-label="Sair da partida">✕</button>
     </div>
     <div id="janela" class="veu" hidden>
 ```
-*(segue até o `</div>` que fecha `#janela`, na linha 36)*
-**After:** o bloco `#janela` inteiro sai.
+**After:** o bloco `#janela` sai inteiro, das linhas 22 a 32. O `<script>` da linha 33 fica.
+```html
+    <canvas id="cena" role="img" aria-label="Tabuleiro de Ludo"></canvas>
+```
+```html
+        <button id="lancar" type="button" aria-label="Lançar o dado" disabled></button>
+        <div id="peoes" role="group" aria-label="Escolha o peão" hidden></div>
+```
 ```html
       <button id="pausar" type="button" aria-label="Pausar">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z" /></svg>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
       </button>
     </div>
 ```
-Em `#controle`, depois de `#lancar` (linha 18), entra `<div id="peoes" hidden></div>`.
-
-**7.2 Início, retomada e salvamento · `src/partida/main.ts:9-19`**
-**Before:**
+**Before (`hud.ts:17-18`, `:39`, `:49-52`, `:64`, `:74`):**
 ```ts
-async function iniciar(): Promise<void> {
-  const { config, recusada } = lerConfig(location.search);
-  const { participantes, regras } = config;
-  // a semente nasce aqui fora: o motor não usa relógio nem Math.random
-  const semente = config.semente ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
-  let estado = criarPartida(participantes.map((p) => p.cor), regras, semente);
-```
-**After:**
-```ts
-async function iniciar(): Promise<void> {
-  const retomar = new URLSearchParams(location.search).has('retomar');
-  const salva = retomar ? lerPartida() : null;
-  if (retomar && !salva) return location.replace('index.html');
-  const { config, recusada } = salva ? { config: salva.config, recusada: false } : lerConfig(location.search);
-  const { participantes, regras } = config;
-  // a semente nasce aqui fora: o motor não usa relógio nem Math.random
-  const semente = config.semente ?? crypto.getRandomValues(new Uint32Array(1))[0]!;
-  let estado = salva?.estado ?? criarPartida(participantes.map((p) => p.cor), regras, semente);
-```
-Depois do bloco `import.meta.env.DEV` (linhas 16-19):
-```ts
-  // recarregar continua esta partida, em vez de criar outra
-  if (!salva && estado.fase !== 'fim' && salvarPartida(config, estado)) history.replaceState(null, '', URL_RETOMAR);
-```
-
-**7.3 Pausa, resultado e saída · `src/partida/main.ts:39-59` e `:88`**
-**Before:**
-```ts
-  const sairParaMenu = () => location.assign('index.html');
-  const partida = new Partida(estado, emOrdem, cena, hud, (vencedor) =>
-    hud.abrirJanela({
+/** Forma de cada cor, para quem não distingue as cores. */
+const FORMAS: Readonly<Record<Cor, string>> = { vermelho: '●', verde: '▲', amarelo: '■', azul: '◆' };
 ```
 ```ts
-  hud.botaoSair.addEventListener('click', () =>
-    hud.abrirJanela({
-      titulo: 'Sair da partida?',
-      texto: 'O andamento será perdido.',
-      principal: ['Continuar jogando', () => hud.fecharJanela()],
-      outro: ['Sair', sairParaMenu],
-    }),
-  );
+  readonly botaoSair = obter<HTMLButtonElement>('sair');
 ```
 ```ts
-void iniciar();
+      const selo = elemento('span', 'selo', simbolo(p));
+      const forma = elemento('span', 'forma', FORMAS[p.cor]);
+      forma.setAttribute('aria-label', p.cor);
+      selo.append(forma);
 ```
-**After:**
 ```ts
-  const plataforma = criarPlataforma();
-  const camadaHud = document.getElementById('hud')!;
-  const sairParaMenu = () => location.replace('index.html');
-  const recomecar = () => location.replace(urlDaPartida({ ...config, semente: undefined }));
-  let terminou = false;
-  let fecharPausa: (() => void) | null = null;
-
-  const pausar = () => {
-    if (fecharPausa || terminou) return;
-    cena.pausar();
-    efeitos.suspender();
-    void plataforma.manterTelaAcesa(false);
-    camadaHud.inert = true;
-    const continuar = () => fecharPausa?.();
-    const camada = criarPausa({
-      ajustes: ajustesSalvos(),
-      aoMudarAjustes: (a) => {
-        guardarAjustes(a);
-        efeitos.definir(a);
-      },
-      aoContinuar: continuar,
-      aoReiniciar: recomecar,
-      aoSair: sairParaMenu,
+      item.classList.toggle('vez', jogador.cor === corDaVez);
+```
+```ts
+    this.botaoDado.style.setProperty('--cor', `var(--${corDaVez})`);
+```
+**After:** `FORMAS` sai e entra `import { SIMBOLO_COR } from '../ui/cores';`. Saem também a interface `Janela` (`:27-35`) e os métodos `abrirJanela`, `fecharJanela` e `janelaAberta` (`:98-124`).
+```ts
+  readonly botaoPausa = obter<HTMLButtonElement>('pausar');
+  private caixaPeoes = obter('peoes');
+  private numeros: { el: HTMLElement; peao: number }[] = [];
+  private onde: (peao: number) => { x: number; y: number } = () => ({ x: 0, y: 0 });
+```
+```ts
+      const selo = elemento('span', 'selo', simbolo(p));
+      const forma = elemento('span', 'forma', SIMBOLO_COR[p.cor]);
+      forma.setAttribute('role', 'img');
+      forma.setAttribute('aria-label', p.cor);
+      selo.append(forma);
+      dados.querySelector('.chegadas')!.setAttribute('role', 'img');
+```
+```ts
+      item.classList.toggle('vez', jogador.cor === corDaVez);
+      item.setAttribute('aria-current', String(jogador.cor === corDaVez));
+```
+```ts
+    this.botaoDado.style.setProperty('--cor', `var(--${corDaVez})`);
+    this.caixaPeoes.style.setProperty('--cor', `var(--${corDaVez})`);
+```
+Métodos novos:
+```ts
+  /** Um botão numerado por escolha, no lugar do dado; o mesmo número aparece sobre o peão. */
+  oferecerPeoes(
+    opcoes: { peao: number; descricao: string }[],
+    onde: (peao: number) => { x: number; y: number },
+    escolher: (peao: number) => void,
+  ): void {
+    this.onde = onde;
+    this.caixaPeoes.replaceChildren(
+      ...opcoes.map(({ peao, descricao }) => {
+        const botao = elemento('button', 'peao-botao', String(peao + 1));
+        botao.setAttribute('type', 'button');
+        botao.setAttribute('aria-label', `Mover peão ${peao + 1}: ${descricao}`);
+        botao.addEventListener('click', () => escolher(peao));
+        return botao;
+      }),
+    );
+    this.numeros = opcoes.map(({ peao }) => {
+      const el = elemento('span', 'peao-numero', String(peao + 1));
+      el.setAttribute('aria-hidden', 'true');
+      return { el, peao };
     });
-    const largar = plataforma.aoVoltar(continuar);
-    fecharPausa = () => {
-      fecharPausa = null;
-      largar();
-      camada.remove();
-      camadaHud.inert = false;
-      efeitos.retomar();
-      void plataforma.manterTelaAcesa(true);
-      cena.continuar();
-      hud.botaoPausa.focus();
-    };
-    document.body.append(camada);
-    camada.querySelector('button')?.focus();
-  };
+    // no começo da HUD, para os controles ficarem por cima
+    obter('hud').prepend(...this.numeros.map((n) => n.el));
+    this.botaoDado.hidden = true;
+    this.caixaPeoes.hidden = false;
+    this.reposicionarPeoes();
+  }
 
-  const partida = new Partida(
-    estado, emOrdem, cena, hud, efeitos,
-    (e) => (e.fase === 'fim' ? apagarPartida() : salvarPartida(config, e)),
-    (final) => {
-      terminou = true;
-      void plataforma.manterTelaAcesa(false);
-      camadaHud.inert = true;
-      plataforma.aoVoltar(sairParaMenu);
-      document.body.append(
-        criarResultado({ classificacao: classificar(final, emOrdem), aoJogarDeNovo: recomecar, aoMenu: sairParaMenu }),
-      );
-    },
-  );
+  reposicionarPeoes(): void {
+    for (const { el, peao } of this.numeros) {
+      const { x, y } = this.onde(peao);
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+    }
+  }
 
-  hud.botaoPausa.addEventListener('click', pausar);
-  plataforma.aoVoltar(pausar);
-  plataforma.aoMudarAtividade((ativo) => {
-    if (!ativo) {
-      pausar();
-      efeitos.suspender();
-    } else if (!fecharPausa) efeitos.retomar();
-  });
-  void plataforma.manterTelaAcesa(true);
-  // a Fredoka muda a altura da HUD quando termina de carregar
-  void document.fonts.ready.then(ajustar);
+  recolherPeoes(): void {
+    for (const { el } of this.numeros) el.remove();
+    this.numeros = [];
+    this.caixaPeoes.hidden = true;
+    this.botaoDado.hidden = false;
+  }
 ```
-```ts
-iniciar().catch((erro: unknown) => {
-  console.error(erro);
-  mostrarFalhaGrafica();
-});
-```
-- `mostrarFalhaGrafica()` mostra "Não foi possível abrir o tabuleiro 3D neste aparelho" e o botão Menu.
-- `src/partida/classificacao.ts` (novo): `classificar(estado, participantes): Colocado[]`. Vencedor primeiro; depois, mais peões no centro; empate pela soma do progresso. `detalhe` = `N no centro`.
 
-**7.4 Salvar antes de animar · `src/partida/partida.ts:50-55`, `:67-68`, `:104-105`**
+#### Item 7 — Escolha por botão e estado final · `src/partida/partida.ts:24`, `:86`, `:130-134` · Confiança: alta
 **Before:**
 ```ts
-    this.estado = estado;
+    private aoVencer: (vencedor: Participante) => void,
 ```
-*(duas ocorrências, logo após cada `aplicar`)*
-**After, nas duas:**
 ```ts
-    this.estado = estado;
-    this.aoMudar(estado);
+    this.aoVencer(vencedor);
 ```
-O construtor recebe `aoMudar: (estado: EstadoJogo) => void` depois de `efeitos`. `aoVencer` passa a receber o `EstadoJogo` final.
-
-**7.5 Peões por botão · `src/partida/partida.ts:94-98`**
-**Before:**
 ```ts
       this.hud.mensagem(`Tirou ${valor}: escolha um peão`);
       this.cena.destacar(vez.cor, jogadas);
@@ -398,177 +397,447 @@ O construtor recebe `aoMudar: (estado: EstadoJogo) => void` depois de `efeitos`.
 ```
 **After:**
 ```ts
+    private aoVencer: (final: EstadoJogo) => void,
+```
+```ts
+    this.aoVencer(this.estado);
+```
+```ts
       this.hud.mensagem(`Tirou ${valor}: escolha um peão`);
       this.cena.destacar(vez.cor, jogadas);
+      // peões na mesma casa fazem a mesma jogada: um botão só
+      const opcoes = jogadas.filter((j, i) => jogadas.findIndex((o) => o.de === j.de) === i);
       peao = await new Promise<number>((escolher) => {
         this.esperandoPeao = { jogadas, escolher };
-        this.hud.oferecerPeoes(jogadas, (n) => this.cena.pontoDoPeao(vez.cor, n), escolher);
+        this.hud.oferecerPeoes(
+          opcoes.map((j) => ({ peao: j.peao, descricao: descreverJogada(j) })),
+          (n) => this.cena.pontoDoPeao(vez.cor, n),
+          escolher,
+        );
       });
       this.esperandoPeao = null;
       this.hud.recolherPeoes();
       this.cena.apagarDestaques();
 ```
-- `#peoes` ocupa o lugar do dado: grade 2×2, botões de 48 px, 104 px no total. O tabuleiro não muda de tamanho.
-- Cada botão mostra o número. O mesmo número aparece sobre o peão, sem capturar toque. Peões na mesma casa geram um botão só.
-- Nome acessível: `ROTULOS.moverPeao(n)`. O destino vai na descrição.
-- `hud.reposicionarPeoes()` é chamado em `ajustar` e após `cena.orbitar`.
+**`src/partida/descricao.ts` (novo):**
+```ts
+import { BASE, CENTRO } from '../engine/tabuleiro';
+import type { Jogada } from '../engine/tipos';
+import { NOME_COR } from '../ui/cores';
 
-**7.6 HUD · `src/partida/hud.ts:16-17`, `:26-38`, `:95-117`**
+/** O que a jogada faz, em poucas palavras, para o leitor de tela. */
+export function descreverJogada({ de, para, capturas }: Jogada): string {
+  const casas = para - de;
+  const acao = de === BASE ? 'sai da base' : para === CENTRO ? 'chega ao centro' : `anda ${casas} ${casas === 1 ? 'casa' : 'casas'}`;
+  const cores = [...new Set(capturas.map((c) => NOME_COR[c.cor].toLowerCase()))];
+  return cores.length ? `${acao} e captura ${cores.join(' e ')}` : acao;
+}
+```
+Em `tests/partida/partida.test.ts`, acrescentar `oferecerPeoes` e `recolherPeoes` à HUD falsa e `pontoDoPeao` à cena falsa. A linha 71 passa a `(e) => (vencedor = e.vencedor ?? '')`. Testes novos: escolher por botão equivale a tocar no peão; peões juntos geram um botão.
+
+#### Item 8 — Classificação · `src/partida/classificacao.ts` (novo) · Confiança: alta
+**Before:** o arquivo não existe. O componente espera `Colocado[]`, do primeiro ao último (`src/ui/componentes/resultado.ts:8-21`).
+**After:**
+```ts
+import { CENTRO } from '../engine/tabuleiro';
+import type { EstadoJogo } from '../engine/tipos';
+import type { Participante } from '../shared/config';
+import type { Colocado } from '../ui/componentes/resultado';
+
+/** Vencedor primeiro; depois, mais peões no centro; no empate, quem andou mais. */
+export function classificar(estado: EstadoJogo, participantes: readonly Participante[]): Colocado[] {
+  return estado.jogadores
+    .map(({ cor, peoes }) => {
+      const { nome, avatar } = participantes.find((p) => p.cor === cor)!;
+      const noCentro = peoes.filter((p) => p === CENTRO).length;
+      return {
+        venceu: Number(cor === estado.vencedor),
+        noCentro,
+        andou: peoes.reduce((soma, p) => soma + p, 0),
+        colocado: { cor, nome, avatar, detalhe: `${noCentro} no centro` },
+      };
+    })
+    .sort((a, b) => b.venceu - a.venceu || b.noCentro - a.noCentro || b.andou - a.andou)
+    .map((j) => j.colocado);
+}
+```
+O `import type` evita carregar o CSS do componente nos testes em Node.
+
+#### Item 9 — Ligação da partida · `src/partida/main.ts` · Confiança: alta
+**9.1 Imports · `:1-2`, `:4`, `:15`**
 **Before:**
 ```ts
-/** Forma de cada cor, para quem não distingue as cores. */
-const FORMAS: Readonly<Record<Cor, string>> = { vermelho: '●', verde: '▲', amarelo: '■', azul: '◆' };
+import '../shared/tokens.css';
+import './estilo.css';
 ```
 ```ts
-  readonly botaoSair = obter<HTMLButtonElement>('sair');
+import { peoesParaVencer } from '../engine/motor';
 ```
-**After:** `FORMAS` sai e entra `import { SIMBOLO_COR } from '../ui/cores';`. `Janela`, `abrirJanela` e `fecharJanela` saem.
 ```ts
-  readonly botaoPausa = obter<HTMLButtonElement>('pausar');
+import { pausarAoOcultar } from './atividade';
+```
+**After:** o import de `peoesParaVencer` sai.
+```ts
+import '../ui/estilo/base.css';
+import './estilo.css';
+```
+```ts
+import { manterTelaAcesa, ouvirAtividade } from '../plataforma/aparelho';
+import { criarPausa } from '../ui/componentes/pausa';
+import { criarResultado } from '../ui/componentes/resultado';
+import { h } from '../ui/dom';
+import { criarAndamento } from './atividade';
+import { classificar } from './classificacao';
+```
+`base.css` já importa os tokens e define a Fredoka.
+
+**9.2 Som e andamento · `:46`, `:54-73`**
+**Before:**
+```ts
+  const ajustes = ajustesSalvos();
+```
+```ts
+  pausarAoOcultar(document, cena, {
+    suspender: () => {
+      efeitos.suspender();
+      musica.suspender();
+    },
+    retomar: () => {
+      efeitos.retomar();
+      musica.retomar();
+    },
+  });
+  montarControlesDeSom(
+    document.getElementById('hud')!,
+    ajustes,
+    (novos: Ajustes) => {
+      guardarAjustes(novos);
+      efeitos.definir(novos);
+      musica.definir(novos);
+    },
+    () => efeitos.toque(),
+  );
+```
+**After:**
+```ts
+  let ajustes = ajustesSalvos();
+```
+```ts
+  const andamento = criarAndamento({ cena, musica, efeitos, telaAcesa: manterTelaAcesa });
+  ouvirAtividade((ativo) => andamento.ocultar(!ativo));
+  const camadaHud = document.getElementById('hud')!;
+  const usarAjustes = (novos: Ajustes) => {
+    ajustes = novos;
+    guardarAjustes(novos);
+    efeitos.definir(novos);
+    musica.definir(novos);
+  };
+  const controlesDeSom = montarControlesDeSom(camadaHud, ajustes, usarAjustes, () => efeitos.toque());
 ```
 
-**7.7 Estilo · `src/partida/main.ts:1-2`, `src/partida/estilo.css`**
-**Before (`estilo.css:16`, `:30-31`, `:204-207`):**
+**9.3 Vista e fonte · `:82`, `:85`**
+**Before:**
+```ts
+    document.getElementById('hud')!.classList.toggle('ampliado', cena.vistaAlterada);
+```
+```ts
+  window.addEventListener('resize', ajustar);
+```
+**After:**
+```ts
+    camadaHud.classList.toggle('ampliado', cena.vistaAlterada);
+    hud.reposicionarPeoes();
+```
+```ts
+  window.addEventListener('resize', ajustar);
+  // a Fredoka pode mudar a altura da HUD quando termina de carregar
+  void document.fonts.ready.then(ajustar);
+```
+
+**9.4 Resultado · `:91-92`, `:105-116`**
+**Before:**
+```ts
+  const sairParaMenu = comToque(() => location.replace('index.html'));
+  let terminou = false;
+```
+```ts
+    (vencedor) =>
+      hud.abrirJanela({
+        titulo: `${vencedor.nome} venceu!`,
+        texto: `${peoesParaVencer(config.regras) === 2 ? 'Dois' : 'Os quatro'} peões chegaram ao centro.`,
+        participante: vencedor,
+        principal: ['Jogar de novo', comToque(() => {
+          guardarPosicao(() => sessionStorage, musica.posicao());
+          location.replace(urlDaPartida({ ...config, semente: undefined }));
+        })],
+        outro: ['Menu', sairParaMenu],
+        embaixo: true,
+      }),
+```
+**After:**
+```ts
+  const sairParaMenu = comToque(() => location.replace('index.html'));
+  const recomecar = comToque(() => {
+    guardarPosicao(() => sessionStorage, musica.posicao());
+    location.replace(urlDaPartida({ ...config, semente: undefined }));
+  });
+  /** Cobre a partida e leva o foco ao botão principal. */
+  const mostrarCamada = (camada: HTMLElement) => {
+    camadaHud.inert = true;
+    document.body.append(camada);
+    camada.querySelector<HTMLElement>('.botao.verde')?.focus();
+  };
+  let terminou = false;
+```
+```ts
+    (final) => {
+      andamento.encerrar();
+      mostrarCamada(criarResultado({ classificacao: classificar(final, emOrdem), aoJogarDeNovo: recomecar, aoMenu: sairParaMenu }));
+    },
+```
+
+**9.5 Pausa e voltar · `:126-141`**
+**Before:**
+```ts
+  const perguntarSaida = comToque(() =>
+    hud.abrirJanela({
+      titulo: 'Sair da partida?',
+      texto: 'Ela fica salva para você continuar depois.',
+      principal: ['Continuar jogando', comToque(() => hud.fecharJanela())],
+      outro: ['Sair', sairParaMenu],
+    }),
+  );
+  hud.botaoSair.addEventListener('click', perguntarSaida);
+  // fecha o que estiver aberto; sem nada aberto, pergunta antes de sair
+  ligarVoltar()(() => {
+    if (!document.getElementById('som-painel')!.hidden) document.getElementById('som-mais')!.click();
+    else if (terminou) sairParaMenu();
+    else if (hud.janelaAberta) hud.fecharJanela();
+    else perguntarSaida();
+  });
+```
+**After:**
+```ts
+  let fecharPausa: (() => void) | null = null;
+  const pausar = comToque(() => {
+    if (fecharPausa || terminou) return;
+    andamento.pausar(true);
+    const camada = criarPausa({
+      ajustes,
+      aoMudarAjustes: (novos) => {
+        usarAjustes(novos);
+        controlesDeSom.definir(novos);
+        efeitos.toque();
+      },
+      aoContinuar: comToque(() => fecharPausa?.()),
+      aoReiniciar: recomecar,
+      aoSair: sairParaMenu,
+    });
+    fecharPausa = () => {
+      fecharPausa = null;
+      camada.remove();
+      camadaHud.inert = false;
+      andamento.pausar(false);
+      hud.botaoPausa.focus();
+    };
+    mostrarCamada(camada);
+  });
+  hud.botaoPausa.addEventListener('click', pausar);
+  // fecha o que estiver aberto; sem nada aberto, pausa
+  ligarVoltar()(() => {
+    if (!document.getElementById('som-painel')!.hidden) document.getElementById('som-mais')!.click();
+    else if (fecharPausa) fecharPausa();
+    else if (terminou) sairParaMenu();
+    else pausar();
+  });
+```
+As confirmações são `<dialog>`, e `src/plataforma/voltar.ts:16-17` já as fecha primeiro.
+
+**9.6 Falha gráfica · `:179`**
+**Before:**
+```ts
+void iniciar();
+```
+**After:**
+```ts
+iniciar().catch((erro: unknown) => {
+  console.error(erro);
+  document.body.append(
+    h('div', { class: 'ui camada', role: 'alertdialog', 'aria-label': 'Falha ao abrir a partida' },
+      h('div', { class: 'painel cartao-camada' },
+        h('h2', {}, 'Não deu para abrir o tabuleiro'),
+        h('p', {}, 'Este aparelho não conseguiu mostrar a partida em 3D.'),
+        h('a', { class: 'botao verde', href: 'index.html' }, 'Menu'),
+      ),
+    ),
+  );
+});
+```
+
+#### Item 10 — Controles de som sincronizados · `src/partida/som-controles.ts:16`, `:113-114` · Confiança: alta
+**Before:**
+```ts
+): void {
+```
+```ts
+  pintar();
+  hud.append(grupo, painel);
+```
+**After:**
+```ts
+): { definir(novos: Ajustes): void } {
+```
+```ts
+  pintar();
+  hud.append(grupo, painel);
+  return {
+    /** Os ajustes mudaram em outro lugar (a pausa). */
+    definir(novos) {
+      ajustes = novos;
+      pintar();
+    },
+  };
+```
+
+#### Item 11 — Pausa com os três sons · `src/ui/componentes/pausa.ts:20`, `:34`, `:39` · Confiança: alta
+**Before:**
+```ts
+  const mudar = (campo: 'som' | 'vibracao') => (ligado: boolean) => {
+```
+```ts
+        interruptor('Som', '', ajustes.som, mudar('som')),
+```
+```ts
+        h('button', { type: 'button', class: 'botao vermelho', onclick: () => confirmar('Sair da partida?', 'O andamento atual será perdido.', 'Sair', o.aoSair) }, 'Sair'),
+```
+**After:**
+```ts
+  const mudar = (campo: 'som' | 'musica' | 'vibracao') => (ligado: boolean) => {
+```
+```ts
+        interruptor('Som dos efeitos', '', ajustes.som, mudar('som')),
+        interruptor('Música de fundo', '', ajustes.musica, mudar('musica')),
+```
+```ts
+        h('button', { type: 'button', class: 'botao vermelho', onclick: () => confirmar('Sair da partida?', 'Ela fica salva para você continuar depois.', 'Sair', o.aoSair) }, 'Sair'),
+```
+
+#### Item 12 — Estilo e capturas da partida · `src/partida/estilo.css`, `scripts/capturas-jogo.mjs` · Confiança: alta
+**Before (`estilo.css:16`, `:86-87`, `:207`, `:259`):**
 ```css
   font-family: ui-rounded, 'Nunito', 'Segoe UI', Roboto, system-ui, sans-serif;
 ```
 ```css
-  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
-    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+.selo,
+#janela-selo {
 ```
 ```css
 #sair {
   position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
 ```
-**After:**
+```css
+  #sair {
+    top: auto;
+```
+**After:** saem as regras das janelas antigas (`:105-109` e `:276-336`).
 ```css
   font-family: var(--fonte);
 ```
 ```css
-  padding: max(10px, var(--margem-topo)) max(10px, var(--margem-direita))
-    max(10px, var(--margem-base)) max(10px, var(--margem-esquerda));
+.selo {
 ```
 ```css
 /* o reinício de margens acima tira a centralização nativa */
 dialog {
   margin: auto;
 }
+/* mesmo tamanho do dado, para o tabuleiro não se mexer */
+#peoes {
+  display: grid;
+  grid-template-columns: repeat(2, var(--toque-min));
+  align-content: center;
+  gap: 8px;
+  height: 104px;
+}
+.peao-botao {
+  height: var(--toque-min);
+  border-radius: 14px;
+  border: 4px solid var(--cor);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 22px;
+  font-weight: 700;
+}
+.peao-numero {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
 #pausar {
   display: grid;
   place-items: center;
   position: absolute;
-  top: max(12px, var(--margem-topo));
-  right: max(10px, var(--margem-direita));
 ```
-- `main.ts` importa `'../ui/estilo/base.css'` antes de `'./estilo.css'`; é ele que define `--fonte`.
-- `#sair` em `:234-239` vira `#pausar`, com `--margem-base` e `--margem-esquerda`.
-- As regras `#janela*`, `.veu`, `.cartao` e `.botoes` (`:86-88` parcial, `:105-109`, `:251-311`) saem.
-- `pausa-resultado.css:4` troca os quatro `env(...)` por `--margem-*`.
-
-**7.8 Texto de saída · `src/ui/componentes/pausa.ts:39`**
-**Before:**
-```ts
-        h('button', { type: 'button', class: 'botao vermelho', onclick: () => confirmar('Sair da partida?', 'O andamento atual será perdido.', 'Sair', o.aoSair) }, 'Sair'),
-```
-**After:**
-```ts
-        h('button', { type: 'button', class: 'botao vermelho', onclick: () => confirmar('Sair da partida?', 'Ela fica salva para você continuar depois.', 'Sair', o.aoSair) }, 'Sair'),
-```
-
-**7.9** `scripts/capturas-jogo.mjs` troca `#janela:not([hidden])` por `.camada.resultado` e ganha a captura da pausa.
-
-### Item 8 — Telas ligadas · `src/ui/**` (exceto pausa/resultado), `index.html` · Confiança: alta, exceto 8.2 (reconferir)
-**Fora deste item**, já em execução em `jogo_ludo-telas`: nome digitável para convidados e rodapé que não cobre a última regra. A Onda 3 só começa depois dessa junção.
-
-**8.1 Continuar partida · `src/ui/telas/inicio.ts:18-19`**
-**Before:**
-```ts
-    h('nav', { class: 'menu', 'aria-label': 'Menu principal' },
-      item('#/partida', 'amarelo grande', ICONES.jogar, 'Jogar'),
-```
-**After:**
-```ts
-    h('nav', { class: 'menu', 'aria-label': 'Menu principal' },
-      lerPartida() ? item(URL_RETOMAR, 'verde', ICONES.jogar, ROTULOS.continuarPartida) : null,
-      item('#/partida', 'amarelo grande', ICONES.jogar, 'Jogar'),
-```
-
-**8.2 Não perder a partida salva · `src/ui/telas/partida.ts`, função `iniciar()` · RECONFERIR após a junção das telas**
-O before fica em aberto, porque o arquivo está sendo alterado. Comportamento esperado:
-- montagem inválida continua sem abrir a partida;
-- com `lerPartida()` não nulo, chamar `confirmar('Começar outra partida?', 'A partida salva será substituída.', 'Começar', abrir)`;
-- sem partida salva, abrir direto. `abrir` usa `urlDaPartida(montagem.config)`, já com os nomes dos convidados.
-
-**8.3 Áreas seguras · `src/ui/estilo/telas.css:14-18` · reconferir a linha após a junção**
-**Before:**
 ```css
-  padding:
-    max(12px, env(safe-area-inset-top))
-    max(var(--margem), env(safe-area-inset-right))
-    max(20px, env(safe-area-inset-bottom))
-    max(var(--margem), env(safe-area-inset-left));
+  #pausar {
+    top: auto;
+```
+**Before (`capturas-jogo.mjs:71`, `:84`):**
+```js
+    await foto(pagina, `${tela}-inicio`);
+```
+```js
+    await pagina.waitForSelector('#janela:not([hidden])');
 ```
 **After:**
-```css
-  padding:
-    max(12px, var(--margem-topo))
-    max(var(--margem), var(--margem-direita))
-    max(20px, var(--margem-base))
-    max(var(--margem), var(--margem-esquerda));
+```js
+    await foto(pagina, `${tela}-inicio`);
+    await pagina.tap('#pausar');
+    await pagina.waitForSelector('.camada');
+    await foto(pagina, `${tela}-pausa`);
+    await pagina.getByRole('button', { name: 'Continuar', exact: true }).tap();
 ```
-Se o novo rodapé ainda usar `env(safe-area-inset-bottom)`, trocar por `--margem-base`, sem mudar o layout entregue.
+```js
+    await pagina.waitForSelector('.camada.resultado');
+```
 
-**8.4 Voltar do Android · `src/ui/main.ts:24-27`**
-**Before:**
-```ts
-function navegar(): void {
-  document.querySelectorAll('dialog').forEach((d) => d.remove());
-  atual?.destruir?.();
-  atual = (ROTAS[window.location.hash] ?? telaInicio)();
-```
+### Área C — Cena 3D (Onda 3)
+
+#### Item 13 — Símbolos, moldura, qualidade e recuperação · `src/scene/**` · Confiança: alta
+
+**13.1 Formas · `src/scene/simbolos.ts` (novo)**
+**Before:** não existe. As telas já usam ● ▲ ■ ◆ (`src/ui/cores.ts:5`).
 **After:**
 ```ts
-let largarVoltar: (() => void) | undefined;
+/** O símbolo de cada cor como geometria, na mesma correspondência de SIMBOLO_COR. */
+import { Shape } from 'three';
+import type { Cor } from '../shared/config';
 
-function navegar(): void {
-  document.querySelectorAll('dialog').forEach((d) => d.remove());
-  atual?.destruir?.();
-  largarVoltar?.();
-  const criar = ROTAS[window.location.hash] ?? telaInicio;
-  // no início ninguém atende: a plataforma minimiza o app
-  largarVoltar = criar === telaInicio ? undefined : plataforma.aoVoltar(() => (window.location.hash = '#/'));
-  atual = criar();
-```
-`plataforma` vem de `src/ui/plataforma.ts` (novo): `export const plataforma = criarPlataforma();`.
-
-**8.5 Vibração de teste · `src/ui/telas/ajustes.ts:23`**
-**Before:** `            if (v) navigator.vibrate?.(40);`
-**After:** `            if (v) void plataforma.vibrar('media');`
-
-**8.6 Moldura igual · `src/ui/fundo/cena.ts:51`**
-**Before:**
-```ts
-  const base = solido(new RoundedBoxGeometry(10.8, 0.7, 10.8, 4, 0.3), plastico('#0f6fd1'));
-```
-**After:**
-```ts
-  // mesma cor e proporção da partida: 16,1 casas de borda para 15 de tabuleiro
-  const corDaMoldura = getComputedStyle(document.documentElement).getPropertyValue('--moldura').trim();
-  const base = solido(new RoundedBoxGeometry(10.73, 0.7, 10.73, 4, 0.3), plastico(corDaMoldura));
+export function formaDaCor(cor: Cor, raio: number): Shape {
+  const s = new Shape();
+  if (cor === 'vermelho') {
+    s.absarc(0, 0, raio, 0, Math.PI * 2, false);
+    return s;
+  }
+  const lados = cor === 'verde' ? 3 : 4;
+  const inicio = cor === 'amarelo' ? Math.PI / 4 : Math.PI / 2;
+  for (let i = 0; i < lados; i++) {
+    const a = inicio + (i * 2 * Math.PI) / lados;
+    if (i === 0) s.moveTo(raio * Math.cos(a), raio * Math.sin(a));
+    else s.lineTo(raio * Math.cos(a), raio * Math.sin(a));
+  }
+  return s;
+}
 ```
 
-**8.7 Capturas · `scripts/capturas-telas.mjs` · reconferir após a junção**
-- Acrescentar 711×1138 e 1138×711, se o trabalho em andamento não tiver incluído.
-- Manter como regressão: a última regra pode ser vista inteira, acima do botão.
-- Cobrir "Continuar partida" e a confirmação do 8.2.
-- Rodar as medidas em paralelo, três por vez.
-
-### Item 9 — Cena adaptativa e símbolos · `src/scene/**` · Confiança: alta
-Pré-requisito: Onda 0 integrada. Este item não acrescenta animações.
-
-**9.1 Moldura e símbolos no tabuleiro · `src/scene/tabuleiro3d.ts:43-44`, `:53`, `:78`**
+**13.2 Tabuleiro · `src/scene/tabuleiro3d.ts:43-44`, `:53`, `:78`**
 **Before:**
 ```ts
   por(retanguloArredondado(16.1, 16.1, 1.1), 0, 0, -0.8, -0.06, token('fundo-claro'), 0.18);
@@ -583,32 +852,27 @@ Pré-requisito: Onda 0 integrada. Este item não acrescenta animações.
 **After:**
 ```ts
   por(retanguloArredondado(16.1, 16.1, 0.5), 0, 0, -0.8, 0, token('moldura'), 0.18);
-  por(retanguloArredondado(15.2, 15.2, 0.3), 0, 0, -0.1, 0.01, papel, 0.02);
+  por(retanguloArredondado(15.2, 15.2, 0.4), 0, 0, -0.1, 0.01, papel, 0.02);
 ```
 ```ts
     disco(0.85, c.x, c.z, 0.185, clara);
-    por(formaDaCor(cor, 0.55), c.x, c.z, 0.18, 0.2, tinta, 0);
+    por(formaDaCor(cor, 0.55), c.x, c.z, 0.17, 0.2, tinta, 0);
 ```
 ```ts
-    if (saida >= 0) por(formaDaCor(CORES[saida]!, 0.3), casa.x, casa.z, ALTURA_CASA - 0.01, ALTURA_CASA + 0.012, branco, 0);
+    if (saida >= 0) por(formaDaCor(CORES[saida]!, 0.32), casa.x, casa.z, ALTURA_CASA - 0.01, ALTURA_CASA + 0.012, branco, 0);
 ```
-`src/scene/simbolos.ts` (novo): `formaDaCor(cor, raio): Shape`, com círculo, triângulo, quadrado e losango, na ordem de `SIMBOLO_COR`. É geometria, não texto, para não depender de fonte.
 
-**9.2 Símbolo nos peões · `src/scene/cena.ts:81-83`, `src/scene/pecas.ts:25-28`, `:44-69`**
-**Before (`cena.ts`):**
-```ts
-    const coresDosPeoes: Color[] = this.cores.flatMap((cor) => Array.from({ length: 4 }, () => corDoJogador(cor)));
-    this.peoes = new Peoes(coresDosPeoes);
-    this.cena.add(criarTabuleiro(), this.peoes.malha, this.destaques.malha, this.dado);
-```
-**After:**
-```ts
-    this.peoes = new Peoes(this.cores);
-    this.cena.add(criarTabuleiro(), this.peoes.malha, ...this.peoes.simbolos, this.destaques.malha, this.dado);
-```
+**13.3 Peões · `src/scene/pecas.ts:46-49`, `:55-56`, `:65-67`; `src/scene/cena.ts:93-95`**
 **Before (`pecas.ts`):**
 ```ts
+  readonly visuais: PeaoVisual[];
+
   constructor(cores: Color[]) {
+    const material = new MeshStandardMaterial({ roughness: 0.16, metalness: 0.05 });
+```
+```ts
+    cores.forEach((cor, i) => this.malha.setColorAt(i, cor));
+    this.visuais = cores.map(() => ({ posicao: new Vector3(), escala: 1, achatamento: 1 }));
 ```
 ```ts
       this.malha.setMatrixAt(i, molde.matrix);
@@ -621,11 +885,24 @@ export interface Destaque {
 ```
 **After:**
 ```ts
-  /** Uma malha por cor: a placa branca com o símbolo no alto da cabeça. */
+  readonly visuais: PeaoVisual[];
+  /** Uma malha por jogador: a placa branca com o símbolo no alto da cabeça. */
   readonly simbolos: InstancedMesh[];
 
   constructor(assentos: readonly Cor[]) {
     const cores = assentos.flatMap((cor) => Array.from({ length: 4 }, () => corDoJogador(cor)));
+    const material = new MeshStandardMaterial({ roughness: 0.16, metalness: 0.05 });
+```
+```ts
+    cores.forEach((cor, i) => this.malha.setColorAt(i, cor));
+    this.visuais = cores.map(() => ({ posicao: new Vector3(), escala: 1, achatamento: 1 }));
+    const daPlaca = new MeshLambertMaterial({ vertexColors: true });
+    this.simbolos = assentos.map((cor) => {
+      const m = new InstancedMesh(placaDoPeao(cor), daPlaca, 4);
+      m.instanceMatrix.setUsage(DynamicDrawUsage);
+      m.frustumCulled = false;
+      return m;
+    });
 ```
 ```ts
       this.malha.setMatrixAt(i, molde.matrix);
@@ -637,87 +914,221 @@ export interface Destaque {
 
 export interface Destaque {
 ```
-- A cabeça termina em tampo plano, para a placa assentar.
-- Critério: símbolo com pelo menos 12 px CSS e reconhecível nas capturas `redmi-em-pe` e `redmi-deitado`.
+Antes da classe `Peoes`:
+```ts
+/** Cobre o topo da esfera, que termina em 1,267. */
+function placaDoPeao(cor: Cor): BufferGeometry {
+  const disco = new CylinderGeometry(0.2, 0.2, 0.13, 20).translate(0, 1.21, 0);
+  const simbolo = placa(formaDaCor(cor, 0.15), 1.27, 1.29, 0);
+  return mergeGeometries([pintar(disco, new Color('#ffffff')), pintar(simbolo, token('tinta'))]);
+}
+```
+Imports: `BufferGeometry`, `Color` (agora como valor), `CylinderGeometry`, `MeshLambertMaterial`, `mergeGeometries`, `Cor`, `formaDaCor`, `corDoJogador`, `pintar`, `placa` e `token`.
 
-**9.3 Níveis de qualidade · `src/scene/cena.ts:25`, `:97`**
-**Before:**
+**Before (`cena.ts:93-95`):**
+```ts
+    const coresDosPeoes: Color[] = this.cores.flatMap((cor) => Array.from({ length: 4 }, () => corDoJogador(cor)));
+    this.peoes = new Peoes(coresDosPeoes);
+    this.cena.add(criarTabuleiro(), this.contorno.malha, this.peoes.malha, this.destaques.malha, this.dado, this.particulas.malha);
+```
+**After:**
+```ts
+    this.peoes = new Peoes(this.cores);
+    this.cena.add(criarTabuleiro(), this.contorno.malha, this.peoes.malha, ...this.peoes.simbolos, this.destaques.malha, this.dado, this.particulas.malha);
+```
+
+**13.4 Qualidade automática · `src/scene/qualidade.ts` (novo); `src/scene/cena.ts:32`, `:81-83`, `:111-113`, `:228`**
+```ts
+/** Baixa a qualidade quando o aparelho não acompanha. Vale só para a sessão e nunca sobe. */
+const NIVEIS = [
+  { pixels: 2_600_000, sombra: true },
+  { pixels: 1_600_000, sombra: true },
+  { pixels: 1_000_000, sombra: false },
+] as const;
+/** Quadros animados por avaliação. */
+const AMOSTRA = 90;
+/** Mediana, em ms, acima da qual a animação já não parece contínua. */
+const LIMITE = 25;
+
+export class Qualidade {
+  private nivel = 0;
+  private tempos: number[] = [];
+
+  get atual(): (typeof NIVEIS)[number] {
+    return NIVEIS[this.nivel]!;
+  }
+
+  /** Devolve true quando baixou um nível. */
+  registrar(ms: number): boolean {
+    if (this.nivel === NIVEIS.length - 1 || this.tempos.push(ms) < AMOSTRA) return false;
+    const mediana = this.tempos.sort((a, b) => a - b)[AMOSTRA / 2]!;
+    this.tempos = [];
+    if (mediana <= LIMITE) return false;
+    this.nivel++;
+    return true;
+  }
+}
+```
+**Before (`cena.ts`):**
 ```ts
 const PIXELS_MAXIMOS = 2_600_000;
 ```
 ```ts
+    const sol = new DirectionalLight(0xfff4e2, 1.5);
+    sol.position.set(-7, 16, 8);
+    sol.castShadow = true;
+```
+```ts
     const limite = Math.sqrt(PIXELS_MAXIMOS / (largura * altura));
-```
-**After:**
-```ts
-const PIXELS_POR_NIVEL: Readonly<Record<Nivel3D, number>> = { alta: 2_600_000, media: 1_600_000, baixa: 1_000_000 };
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, limite));
+    this.renderer.setSize(largura, altura, false);
 ```
 ```ts
-    const limite = Math.sqrt(PIXELS_POR_NIVEL[this.nivel] / (largura * altura));
+    const passo = this.relogio.avancar(delta);
 ```
-- `src/scene/qualidade.ts` (novo): `Medidor.registrar(deltaMs): boolean`. Desce um nível quando a mediana de 90 quadros **animados** passa de 22 ms.
-- O nível fica em `ludo3d.qualidade`. Depois de três partidas estáveis, tenta subir um, só no início de uma partida.
-- `media` mantém a sombra; `baixa` desliga sombra e partículas.
-- Os limites são recalibrados com a medição do tablet (Onda 11, parte A).
+**After:** a constante sai. Entram os campos `private qualidade = new Qualidade();` e `private sol = new DirectionalLight(0xfff4e2, 1.5);`.
+```ts
+    const { sol } = this;
+    sol.position.set(-7, 16, 8);
+    sol.castShadow = true;
+```
+```ts
+    this.aplicarQualidade();
+```
+```ts
+    const passo = this.relogio.avancar(delta);
+    if (passo.desenhar && !this.relogio.parado && this.qualidade.registrar(delta)) this.aplicarQualidade();
+```
+```ts
+  private aplicarQualidade(): void {
+    const { pixels, sombra } = this.qualidade.atual;
+    const limite = Math.sqrt(pixels / (this.largura * this.altura));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, limite));
+    this.renderer.setSize(this.largura, this.altura, false);
+    this.sol.castShadow = sombra;
+    this.sujo = true;
+  }
+```
 
-**9.4 Contexto WebGL · `src/scene/cena.ts:91`**
+**13.5 Contexto recuperado · `src/scene/cena.ts:75-78`, `:105`**
 **Before:**
+```ts
+    const gerador = new PMREMGenerator(this.renderer);
+    this.cena.environment = gerador.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.cena.environmentIntensity = 0.55;
+    gerador.dispose();
+```
 ```ts
     canvas.addEventListener('webglcontextrestored', () => this.redesenhar());
 ```
-**After:**
+**After:** as quatro linhas viram o método `private criarAmbiente(): void`, chamado no mesmo ponto do construtor.
 ```ts
     canvas.addEventListener('webglcontextrestored', () => {
-      this.criarAmbiente(); // o mapa de ambiente foi desenhado na GPU e se perde
+      // o mapa de ambiente foi desenhado na GPU e se perde junto com o contexto
+      this.criarAmbiente();
       this.redesenhar();
     });
 ```
-As linhas 63-66 viram o método `criarAmbiente()`. Teste: `WEBGL_lose_context` e comparação de imagem antes e depois.
+Testes: `simbolos.test.ts` (quatro formas distintas, dentro do raio) e `qualidade.test.ts` (11 ms não baixa; 33 ms baixa até o último nível; um pico isolado não baixa).
 
-### Item 10 — Som e vibração · `src/efeitos/**`, `tests/efeitos/**` · Confiança: alta
-**Em execução em `D:\projetos\jogo_ludo-efeitos`.** Entrega só o módulo; a ligação é do Item 15.
-- `criarEfeitos(p: Pick<Plataforma, 'vibrar'>): Efeitos`, com um `AudioContext` sob demanda e ganho mestre com limitador.
-- `rolou` = chocalho; `passo` = clique; `capturou` = queda e vibração média; `chegou` = duas notas; `venceu` = arpejo e vibração forte.
-- No navegador, o áudio só abre após um toque: tentar retomar no primeiro `pointerdown`.
-- Falha de áudio nunca interrompe a partida.
+### Área D — Telas (Onda 4)
 
-### Item 11 — Plataforma e retomada · `src/plataforma/**`, `src/shared/retomada.ts`, `src/engine/validar.ts` · Confiança: alta
+#### Item 14a — Moldura, tela liberada e medidas do tablet · `src/ui/fundo/cena.ts:51`, `src/ui/main.ts:39`, `scripts/capturas-telas.mjs:16`, `:160` · Confiança: alta
+**Before:**
 ```ts
-// núcleo de criarPlataforma()
-const pilha: (() => void)[] = [];
-const voltar = () => {
-  const dialogo = document.querySelector<HTMLDialogElement>('dialog[open]');
-  if (dialogo) return dialogo.close();
-  const topo = pilha.at(-1);
-  if (topo) topo();
-  else if (nativo) void App.minimizeApp();
-};
-if (nativo) void App.addListener('backButton', voltar);
-else addEventListener('keydown', (e) => {
-  // com diálogo aberto, o próprio navegador fecha no Esc
-  if (e.key === 'Escape' && !document.querySelector('dialog[open]')) voltar();
-});
+  const base = solido(new RoundedBoxGeometry(10.8, 0.7, 10.8, 4, 0.3), plastico('#0f6fd1'));
 ```
-`lerPartida` usa `validarConfig` (Item 1) e `validarEstado(config, estado)`, que é puro e exige:
-- cores iguais às da config, na ordem de `CORES`, e regras iguais;
-- 4 peões inteiros de -1 a 56; `vez` válida; `seisSeguidos` de 0 a 2; `semente` uint32; `lancamentos` inteiro ≥ 0;
-- fase `rolar` com dado nulo, ou `mover` com dado de 1 a 6 **e ao menos uma jogada legal**;
-- `vencedor` nulo.
+```ts
+aplicarMovimento();
+```
+```js
+  '800x1280': { width: 800, height: 1280 },
+```
+```js
+  const teclado = { '412x915': 380, '915x412': 210, '1280x800': 380, '800x1280': 420 }[medida];
+```
+**After:**
+```ts
+  // mesma cor da partida; a borda tem a mesma proporção (10,8 para 10 e 16,1 para 15)
+  const moldura = getComputedStyle(document.documentElement).getPropertyValue('--moldura').trim();
+  const base = solido(new RoundedBoxGeometry(10.8, 0.7, 10.8, 4, 0.3), plastico(moldura));
+```
+```ts
+// quem veio da partida pode ter deixado a tela presa acesa
+manterTelaAcesa(false);
+aplicarMovimento();
+```
+```js
+  '800x1280': { width: 800, height: 1280 },
+  // px CSS do Redmi Pad 2
+  '711x1138': { width: 711, height: 1138 },
+  '1138x711': { width: 1138, height: 711 },
+```
+```js
+  const teclado = { '412x915': 380, '915x412': 210, '1280x800': 380, '800x1280': 420, '711x1138': 420, '1138x711': 330 }[medida];
+```
+Import em `main.ts`: `import { manterTelaAcesa } from '../plataforma/aparelho';`. A fila de três páginas não muda.
 
-Testes de prontidão online: ida e volta em JSON no meio da partida dá sequência idêntica; mesma semente e ações dão o mesmo fim; `src/engine` não importa tela, Three nem relógio.
+### Área E — Música (Onda 5)
 
-### Item 12 — Android nativo · `android/**`, `recursos/**` · Confiança: alta
-Before lido em `jogo_ludo-piloto`, sem commit ainda: reconferir na junção. Todos os arquivos existem.
+#### Item 14b — Segunda faixa só perto do fim · `src/musica/tocador.ts:46`, `:173-174`, `:182-199` · Confiança: alta
+**Before:**
+```ts
+const CRUZA = 3;
+```
+```ts
+    geracao++;
+    carregando = null;
+```
+```ts
+  /** No "Variar", a seguinte fica agendada no relógio do áudio: minimizar não atrapalha. */
+  function agendarProxima(de: Toque, tentativas = faixas.length): void {
+    const g = geracao;
+```
+```ts
+        if (valida() && tentativas > 1) agendarProxima(de, tentativas - 1);
+```
+**After:**
+```ts
+const CRUZA = 3;
+/** Segundos antes da mistura para decodificar a seguinte: folga para o aparelho lento. */
+const ANTECEDENCIA = 15;
+```
+```ts
+    geracao++;
+    clearTimeout(espera);
+    carregando = null;
+```
+```ts
+  /** No "Variar", duas faixas decodificadas passam de 100 MB: a seguinte só entra perto do fim. */
+  function agendarProxima(de: Toque): void {
+    clearTimeout(espera);
+    if (atual !== de || !audio) return;
+    const falta = de.zero + de.duracao - CRUZA - ANTECEDENCIA - audio.contexto.currentTime;
+    // com o app minimizado o relógio do áudio para e este não: confere de novo, sem pressa
+    if (falta > 0) espera = setTimeout(() => agendarProxima(de), Math.max(1, falta) * 1000);
+    else carregarProxima(de);
+  }
 
-**`android/app/build.gradle:1-3`, `:10-11`, `buildTypes`**
+  /** Depois de carregada, fica agendada no relógio do áudio. */
+  function carregarProxima(de: Toque, tentativas = faixas.length): void {
+    const g = geracao;
+```
+```ts
+        if (valida() && tentativas > 1) carregarProxima(de, tentativas - 1);
+```
+Declarar `let espera: ReturnType<typeof setTimeout> | undefined;` junto de `geracao` (`:87`). O pico no instante da troca continua; o que cai é o tempo com duas faixas.
+
+Testes, com relógio falso: no começo há uma só faixa carregada; perto do fim a segunda entra com mistura; minimizada, não carrega; desligar cancela a espera. Adaptar os dois testes de `describe('variar')`.
+
+### Área F — Android nativo (Onda 6)
+
+#### Item 14c — Assinatura e versão · `android/app/build.gradle:1`, `:11`, `:19-21` · Confiança: alta
 **Before:**
 ```groovy
 apply plugin: 'com.android.application'
-
-android {
 ```
 ```groovy
-        versionCode 1
         versionName "1.0"
 ```
 ```groovy
@@ -729,15 +1140,12 @@ android {
 ```groovy
 apply plugin: 'com.android.application'
 
-// Fora do repositório; sem a variável, o release sai sem assinatura.
+// Fica fora do repositório. Sem a variável, o release sai sem assinatura.
 def arquivoChave = System.getenv('LUDO_KEYSTORE_PROPERTIES')
 def chave = new Properties()
 if (arquivoChave) { file(arquivoChave).withInputStream { chave.load(it) } }
-
-android {
 ```
 ```groovy
-        versionCode 1
         versionName "1.0.0"
 ```
 ```groovy
@@ -756,12 +1164,20 @@ android {
             if (arquivoChave) { signingConfig signingConfigs.release }
             minifyEnabled false
 ```
-**`android/app/src/main/AndroidManifest.xml:5` e comentário final**
-**Before:** `        android:allowBackup="true"` e `    <!-- Sem permissões: o jogo roda inteiro no aparelho, sem internet. -->`
-**After:** `        android:allowBackup="false"` e `    <!-- Sem internet. A única permissão, VIBRATE, vem do plugin Haptics. -->`
 
-**`android/app/src/main/res/values/styles.xml:19-21`**
-**Before:**
+#### Item 15 — Ícone, abertura e backup · `android/app/src/main/**`, `recursos/**`, `scripts/gerar-icones.mjs` · Confiança: alta
+**Before (`AndroidManifest.xml:5`):**
+```xml
+        android:allowBackup="true"
+```
+**After:**
+```xml
+        android:allowBackup="false"
+```
+**Before (`values/styles.xml:15`, `:19-21`):**
+```xml
+        <item name="android:background">@null</item>
+```
 ```xml
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
@@ -769,295 +1185,308 @@ android {
 ```
 **After:**
 ```xml
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+```
+```xml
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icone</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 ```
-**`values/ic_launcher_background.xml`:** `#FFFFFF` → `#17375e`.
-**`mipmap-anydpi-v26/ic_launcher.xml` e `_round.xml`:** acrescentar `<monochrome android:drawable="@drawable/ic_launcher_monochrome"/>`.
+**Before (`values/ic_launcher_background.xml:3`):**
+```xml
+    <color name="ic_launcher_background">#FFFFFF</color>
+```
+**After:**
+```xml
+    <color name="ic_launcher_background">#17375E</color>
+```
+**Before (`mipmap-anydpi-v26/ic_launcher.xml:4` e `ic_launcher_round.xml:4`):**
+```xml
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+```
+**After:**
+```xml
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
+```
+**`drawable/ic_launcher_monochrome.xml` (novo):**
+```xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="33.6" android:translateY="28.5" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:fillColor="#FFFFFF" android:pathData="M8,52c0,-12 9,-17 11,-27h10c2,10 11,15 11,27 -8,5 -24,5 -32,0z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M12,16a12,12 0,1 1,24 0a12,12 0,1 1,-24 0z"/>
+    </group>
+</vector>
+```
+**`recursos/icone.svg` (novo), dentro da zona segura do ícone adaptável:**
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <g transform="translate(24 26) scale(.85)" stroke="#fff" stroke-width="2.5">
+    <path d="M8 52c0-12 9-17 11-27h10c2 10 11 15 11 27-8 5-24 5-32 0z" fill="#e8353b"/>
+    <circle cx="24" cy="16" r="12" fill="#e8353b"/>
+  </g>
+  <g transform="rotate(10 66 66)">
+    <rect x="54" y="54" width="24" height="24" rx="6" fill="#fff8ec"/>
+    <g fill="#1d2433"><circle cx="60" cy="60" r="2.2"/><circle cx="66" cy="66" r="2.2"/><circle cx="72" cy="72" r="2.2"/></g>
+  </g>
+</svg>
+```
+`scripts/gerar-icones.mjs` abre o SVG no Chrome pelo Playwright e grava com `omitBackground`:
+- `ic_launcher_foreground.png`: 108, 162, 216, 324 e 432 px (mdpi a xxxhdpi), transparente;
+- `ic_launcher.png` e `ic_launcher_round.png`: 48, 72, 96, 144 e 192 px, com fundo `#17375e`, cantos arredondados e círculo;
+- `drawable-xxhdpi/splash_icone.png`: 864 px, transparente;
+- `docs/loja/icone-512.png`: 512 px, com fundo e sem transparência.
 
-As 11 imagens `drawable*/splash.png` saem. Os PNGs do ícone vêm de `recursos/gerar-icones.mjs`, com o Playwright já instalado.
+Saem os 11 arquivos `drawable*/splash.png`. O usuário vê o ícone antes da Onda 9; trocá-lo depois é só editar o SVG e rodar o script.
 
-### Item 13 — CI e verificação · `.github/workflows/ci.yml`, `scripts/verificar-apk.mjs`, `tests/e2e/**` (novos) · Confiança: alta
-- CI em `pull_request` e push no `main`, `permissions: contents: read`, actions fixadas por SHA, Node 22 e JDK 21. Jobs **simultâneos**:
-  - `testes`: `vitest` em 2 partes (`--shard=1/2` e `2/2`);
-  - `build`: `tsc` e `vite build`;
-  - `e2e`: matriz telefone e tablet;
-  - `android`: `cap sync`, `assembleDebug assembleRelease` numa chamada só e `apk:verificar`.
-- `verificar-apk.mjs`: pacote `br.com.ludo3d`, min 24, target 36, release não depurável, sem `lib/*.so`. Permissões só `VIBRATE` e a interna do AndroidX. Se o tablet provar que `INTERNET` é necessária, ela entra na lista e no manifesto. Com assinatura, `apksigner verify`.
-- E2E usa `ROTULOS`, porta livre (`port: 0`) e o Vite de desenvolvimento, por causa do `?pular=`. Cenários em contextos isolados, três por vez.
+### Área G — CI e E2E (Onda 7)
 
-### Item 14 — Google Play e manual · `docs/loja/**`, `docs/manual.md` (novos) · Confiança: alta
-Textos, respostas de segurança dos dados (nada coletado), política de privacidade, classificação e roteiro. Imagens: ícone 512×512, destaque 1024×500, 2 a 8 capturas de telefone e no mínimo 4 de tablet. O manual cobre geração, instalação, atualização e local da chave, sem senhas.
+#### Item 16 — CI, verificador do APK e E2E · arquivos novos · Confiança: alta no desenho; o runner só se confirma na primeira execução
+**Before:** `.github/`, `tests/e2e/` e `scripts/verificar-apk.mjs` não existem.
+
+**After (`.github/workflows/ci.yml`):**
+```yaml
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vitest run --shard=${{ matrix.parte }}/2
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node tests/e2e/rodar.mjs
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - run: bash ./gradlew assembleRelease
+        working-directory: android
+      - run: node scripts/verificar-apk.mjs android/app/build/outputs/apk/release/app-release-unsigned.apk
+```
+O `npm run build` já inclui o `tsc`.
+
+**`scripts/verificar-apk.mjs <apk>`:** usa `aapt2 dump badging` das build-tools mais novas em `ANDROID_HOME`. Reprova se faltar qualquer condição:
+- pacote `br.com.ludo3d`, versão 1.0.0, mínimo 24 e alvo 36;
+- sem `application-debuggable` e sem `native-code`;
+- permissões exatas: `android.permission.VIBRATE` e `br.com.ludo3d.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`;
+- com `--assinado`, `java -jar <build-tools>/lib/apksigner.jar verify --print-certs` termina sem erro.
+
+**`tests/e2e/rodar.mjs`:** Vite de desenvolvimento com `port: 0`, Chrome instalado, WebGL por software no CI (`--use-angle=swiftshader --enable-unsafe-swiftshader`), duas páginas por vez, em 412×915 e 1138×711. Qualquer erro no console reprova.
+1. Nova partida, começar, lançar o dado e recarregar: a partida continua.
+2. Pausar na vez do robô: o estado salvo não muda; ao continuar, muda.
+3. Pausar, ocultar e reaparecer: segue pausado.
+4. `Escape` na partida, na confirmação, na pausa, no resultado e nas telas.
+5. Escolher peão pelo botão, com `?pular=260`.
+6. `?pular=fim`: classificação com 2, 3 e 4 participantes; "Jogar de novo" abre outra partida.
+7. Save inválido: "Continuar partida" não aparece.
+8. `WEBGL_lose_context`: após restaurar, a imagem é equivalente à anterior.
+
+**Nomes fixados entre as Ondas 2 e 7:** botões `Lançar o dado`, `Pausar`, `Continuar`, `Reiniciar`, `Sair`, `Jogar de novo`, `Menu` e `Mover peão N: …`; diálogos `Partida pausada` e `Resultado da partida`.
+
+### Área H — Loja e manual (Onda 8)
+
+#### Item 17 — Material da loja e manual · `docs/loja/**`, `docs/manual.md`, `scripts/capturas-loja.mjs` (novos) · Confiança: alta
+**Before:** os arquivos não existem.
+**After:**
+- `docs/loja/ficha.md`: título de até 30 caracteres, descrição curta de até 80 e completa de até 4.000, categoria e respostas de segurança dos dados (nada coletado nem compartilhado).
+- `docs/loja/privacidade.md`: o app não tem internet, anúncios nem contas; nomes, ajustes e partida ficam no aparelho e somem ao desinstalar. Titular, contato e endereço público entram após a decisão do usuário.
+- `docs/loja/roteiro.md`: envio à Play e teste fechado. As exigências anotadas na versão anterior (alvo 36; 12 testadores por 14 dias em conta pessoal nova) são reconferidas na página oficial no dia do envio.
+- `scripts/capturas-loja.mjs`: destaque de 1024×500, quatro capturas de telefone e quatro de tablet, com medidas conferidas pelo script.
+- `docs/manual.md`: gerar, instalar, atualizar e recuperar. Sobre a chave: `storeFile` com `/`, porque `\` é escape em `.properties`; senhas digitadas no `keytool`, nunca na linha de comando; o caminho real não é publicado.
 
 ---
 
-### Item 15 — Sons e animações ligados 🆕 · `src/partida/{main,partida}.ts`, `src/scene/cena.ts`, `src/scene/particulas.ts` (novo), `src/scene/ritmo.ts` (novo) · Confiança: alta
-**15.1 Relógio com pausa, velocidade e partículas · `src/scene/cena.ts:134`, `:139`, `:147`, `:155`**
-**Before:**
-```ts
-    const delta = Math.min(100, Math.max(0, agora - this.anterior));
-```
-```ts
-      a.tempo += delta;
-```
-```ts
-    if (this.destaques.ativo && agora - this.ultimoDesenho >= 32) desenhar = true;
-```
-```ts
-    this.quadro = this.animacoes.length || this.destaques.ativo ? requestAnimationFrame(this.rodar) : 0;
-```
-**After:**
-```ts
-    const delta = this.parada ? 0 : Math.min(100, Math.max(0, agora - this.anterior));
-```
-```ts
-      // esperas de leitura aceleram menos que os movimentos
-      a.tempo += delta / (a.desenha ? this.fator : Math.max(this.fator, 0.6));
-```
-```ts
-    if (this.destaques.ativo && agora - this.ultimoDesenho >= 32) desenhar = true;
-    if (this.particulas.ativas) {
-      this.particulas.avancar(delta);
-      desenhar = true;
-    }
-```
-```ts
-    const ativo = this.animacoes.length > 0 || this.destaques.ativo || this.particulas.ativas;
-    this.quadro = ativo && !this.parada ? requestAnimationFrame(this.rodar) : 0;
-```
-**API nova da `Cena`, congelada para as Ondas 2 e 4:**
-```ts
-  pausar(): void;      // congela animações e esperas; redimensionar ainda desenha
-  continuar(): void;
-  definirRitmo(a: { velocidade: Ajustes['velocidade']; reduzirMovimento: boolean }): void;
-  comemorar(cor: Cor): Promise<void>;
-  /** Alto do peão em px CSS da página, para rótulos em HTML. */
-  pontoDoPeao(cor: Cor, peao: number): { x: number; y: number };
-```
-`ritmo.ts`: `export const FATOR_VELOCIDADE = { lenta: 1.5, normal: 1, rapida: 0.45 } as const;`
-
-**15.2 Eventos no tempo da animação · `src/scene/cena.ts:202-223`**
-**Before:**
-```ts
-  async animarJogada(eventos: Evento[], estado: EstadoJogo): Promise<void> {
-    for (const evento of eventos) {
-      if (evento.tipo === 'moveu') {
-```
-```ts
-            saindo ? 420 : 170,
-          );
-        }
-      } else if (evento.tipo === 'capturou') {
-        const l = lugarDoPeao(evento.vitima, BASE, evento.peao);
-        await this.saltar(this.indice(evento.vitima, evento.peao), new Vector3(l.x, ALTURA_BASE, l.z), 1, 4, 620);
-      }
-```
-**After:**
-```ts
-  async animarJogada(
-    eventos: Evento[],
-    estado: EstadoJogo,
-    aviso: { evento: (e: Evento) => void; passo: () => void },
-  ): Promise<void> {
-    for (const evento of eventos) {
-      aviso.evento(evento);
-      if (evento.tipo === 'moveu') {
-```
-```ts
-            saindo ? 420 : 170,
-          );
-          aviso.passo();
-          this.particulas.emitir('poeira', destino, token('papel'));
-        }
-      } else if (evento.tipo === 'capturou') {
-        const indice = this.indice(evento.vitima, evento.peao);
-        const l = lugarDoPeao(evento.vitima, BASE, evento.peao);
-        this.particulas.emitir('captura', this.peoes.visuais[indice]!.posicao, corDoJogador(evento.vitima));
-        await this.saltar(indice, new Vector3(l.x, ALTURA_BASE, l.z), 1, 4, 620);
-      } else if (evento.tipo === 'chegou') {
-        this.particulas.emitir('chegada', this.peoes.visuais[this.indice(evento.cor, evento.peao)]!.posicao, corDoJogador(evento.cor));
-      }
-```
-
-**15.3 Impacto do dado e destaque da vez**
-- Em `rolarDado` (`:256-262`), os toques no chão são em `t = 0,4` e `t = 0,8`. Cada um solta partículas `impacto` uma única vez; o primeiro soma um tremor de câmera de até 0,06 casa por 120 ms.
-- Em `levarDado` (`:236-245`), um contorno claro na base passa para a cor da vez em 320 ms e **fica parado**, para não gastar bateria.
-- `particulas.ts`: uma malha instanciada com 160 peças reaproveitadas. API: `emitir(receita, posicao, cor)`, `avancar(ms)`, `ativas`, `limpar()`.
-- `comemorar(cor)`: confete e pulo dos quatro peões, cerca de 1,2 s. O confete em HTML do resultado continua.
-- **Reduzir movimento:** sem partículas, tremor nem confete; salto com 30% da altura; dado com um giro.
-
-**15.4 Ligação do som · `src/partida/partida.ts:13-19`, `:36-41`, `:54`, `:67-72`, `:104-106`**
-**Before:**
-```ts
-    private hud: Hud,
-    private aoVencer: (vencedor: Participante) => void,
-```
-```ts
-    await this.cena.esperar(500);
-    this.aoVencer(vencedor);
-```
-```ts
-    await this.cena.rolarDado(rolou.valor);
-    this.hud.dado(rolou.valor);
-```
-```ts
-    await this.cena.animarJogada(eventos, estado);
-```
-**After:**
-```ts
-    private hud: Hud,
-    private efeitos: Efeitos,
-    private aoVencer: (vencedor: Participante) => void,
-```
-```ts
-    await this.cena.comemorar(vencedor.cor);
-    this.aoVencer(vencedor);
-```
-```ts
-    const contexto = { humano: vez.tipo === 'humano' };
-    this.efeitos.evento(rolou, contexto);
-    await this.cena.rolarDado(rolou.valor);
-    this.hud.dado(rolou.valor);
-    for (const e of eventos) if (e !== rolou) this.efeitos.evento(e, contexto);
-```
-```ts
-    await this.cena.animarJogada(eventos, estado, {
-      evento: (e) => this.efeitos.evento(e, { humano: vez.tipo === 'humano' }),
-      passo: () => this.efeitos.passo(),
-    });
-```
-`lancar()` chama `this.efeitos.toque()` quando havia dado esperando.
-
-**15.5 `src/partida/main.ts:29`**
-**Before:**
-```ts
-  const cena = new Cena(canvas, estado);
-```
-**After:**
-```ts
-  const cena = new Cena(canvas, estado);
-  const ajustes = ajustesSalvos();
-  const efeitos = criarEfeitos({
-    // provisório até a Onda 2 usar a plataforma nativa
-    vibrar: async (i) => void navigator.vibrate?.({ leve: 15, media: 35, forte: 70 }[i]),
-  });
-  efeitos.definir(ajustes);
-  cena.definirRitmo(ajustes);
-```
-`efeitos` entra na criação da `Partida`. Na Onda 2, `criarEfeitos` passa a receber `plataforma`. Até lá, a vibração não funciona no APK, por falta da permissão.
-
-**15.6 `scripts/capturas-jogo.mjs:38` e `:68`:** `port: 5199` → `port: 0`, e as quatro telas rodam duas por vez.
-
 ## Ondas
-**Regras de execução (valem para todas):**
-- **Dividir o que é lento:** testes, tipos, build e E2E rodam ao mesmo tempo, em partes independentes e numa única chamada. Nenhuma verificação é cortada.
-- **Suíte completa em cada onda** e de novo na integração. Durante o desenvolvimento, o executor pode repetir só os testes da parte que está mudando.
-- **Medição em cerca de 1 minuto.** Passa disso só quando a confiança exigir, com o motivo no relatório.
-- **Sem sobrecarga (8 núcleos lógicos):** no máximo 1 Gradle, 1 emulador e 3 páginas de Chrome por vez no total; `vitest --maxWorkers=2` nos worktrees. Vários tempos esgotados = reduzir a simultaneidade.
-- **Porta livre** em todo servidor (`port: 0`).
-- **Tablet:** um agente por vez. Quem não precisa dele não espera.
 
-### Onda 0 — Sons e animações 🆕 · Confiança: alta
-- **Objetivo:** ouvir e ver o tabuleiro vivo antes do resto do plano.
-- **Arquivos:** `src/scene/{cena,particulas,ritmo}.ts`, `src/partida/{main,partida}.ts`, `tests/scene/**`, `scripts/capturas-jogo.mjs`, `docs/piloto/**`.
-- **Passos:** 15.1 a 15.3 e 15.6 começam sem esperar o som; 15.4 e 15.5 entram quando a Onda 5 for integrada.
-- **Critérios de teste:** pausa congela e retoma sem perder nem repetir passo; velocidade altera a duração; cada captura, chegada e vitória gera um efeito; reduzir movimento zera partículas; sem animação, o desenho para.
-- **Concluída quando:** testes e capturas passam, e o usuário vê e ouve no tablet.
-- **Depende de:** piloto testado e juntado; Onda 5 só para a ligação do som. **Paralelizável com:** 1, 5 e 9
-- **Precisa de servidor/infra:** tablet, só na conferência final. **Worktree viável:** sim
+**Regras para todas:**
+- **Trabalho pesado, um por vez na máquina:** suíte completa, Gradle, capturas e E2E formam uma fila única.
+- **Na onda:** `tsc --noEmit` e só os testes da própria pasta, com `--maxWorkers=2`. A suíte completa roda na integração.
+- **Primeiro plano**, sem `sleep` nem consulta repetida. Servidores com `port: 0`.
+- **Android:** `ANDROID_HOME` apontando para `%LOCALAPPDATA%\Android\Sdk`, só no processo.
+- **Worktree:** `npm ci` ao criar; Android também exige `npm run build` e `npx cap sync android`.
+- **Fora do próprio escopo:** não editar; registrar em `DÚVIDAS:`.
+- **Registro:** cada onda grava `planos/001-LUDO-3D/agentes/onda-N.md`. A Onda 9 consolida em `docs/`.
 
-### Onda 1 — Base e contratos · Confiança: alta
-- **Objetivo:** plugins instalados e contratos prontos para as frentes.
-- **Arquivos:** `package.json`, lock, Gradle gerado pelo sync, `src/shared/**`, `src/plataforma/index.ts` inerte, `src/partida/config.ts` (só a exportação), `scripts/verificar.mjs`.
-- **Passos:** Itens 1, 2, 4 e 5; conferir 3 e 6.
-- **Critérios de teste:** `npm ci`; `npm run verificar`; `assembleDebug`.
-- **Concluída quando:** tudo passa e nenhum comportamento mudou.
-- **Depende de:** Capacitor do piloto no `main`. **Paralelizável com:** 0, 5 e 9
-- **Precisa de servidor/infra:** não. **Worktree viável:** sim
+```mermaid
+flowchart LR
+    V["Commit do botão voltar"] --> O1["1 Base"]
+    O1 --> O2["2 Partida"]
+    O1 --> O3["3 Cena"]
+    O1 --> O4["4 Telas"]
+    O5["5 Música"] --> O9["9 Integração"]
+    O6["6 Android"] --> O9
+    O7["7 CI e E2E"] --> O9
+    O8["8 Loja"] --> O9
+    O2 --> O9
+    O3 --> O9
+    O4 --> O9
+    O9 --> O10["10 Tablet e 1.0"]
+```
 
-### Ondas 2 a 9 — simultâneas
-A 5 já está em execução e a 9 pode começar já. As dependências das demais:
-- **2 e 4:** Ondas 0 e 1.
-- **3:** Onda 1 e a junção de `jogo_ludo-telas`.
-- **6, 7 e 8:** só a Onda 1.
+### Onda 1 — Base — Estado: pendente · Confiança: alta
+- **Objetivo:** dependência, cor e contrato da plataforma prontos.
+- **Arquivos:** `package.json`, `package-lock.json`, `.gitignore`, `src/shared/tokens.css`, `src/plataforma/aparelho.ts`, `tests/plataforma/aparelho.test.ts`, `android/app/capacitor.build.gradle`, `android/capacitor.settings.gradle`.
+- **Passos:** Itens 1 a 4.
+- **Critérios de teste:** `npm ci`, testes de `tests/plataforma`, `npm run build` e `npx cap sync android`.
+- **Concluída quando:** os dois plugins aparecem nos arquivos gerados e nenhum comportamento mudou.
+- **Depende de:** commit do botão voltar. **Paralelizável com:** 5, 6, 7 e 8.
+- **Precisa de servidor/infra:** não. **Worktree viável:** sim.
 
-Depois de liberadas, são todas paralelizáveis entre si, com worktree viável após `npm ci`.
+### Onda 2 — Partida — Estado: pendente · Confiança: alta
+- **Objetivo:** pausa, resultado, segundo plano, tela acesa e botões de peão.
+- **Arquivos:** `jogo.html`, `src/partida/**`, `src/ui/componentes/{pausa,resultado}.ts`, `src/ui/componentes/pausa-resultado.css`, `tests/partida/**` (exceto `geometria.test.ts`), `scripts/capturas-jogo.mjs`, `docs/piloto/**`, `docs/piloto.md`.
+- **Passos:** Itens 5 a 12.
+- **Critérios de teste:** `npx vitest run tests/partida`; capturas de início, pausa, meio e fim nas quatro telas, sem erro no console; diálogo centralizado; tabuleiro do mesmo tamanho com dado ou botões; ajuste feito na pausa aparece no controle de som.
+- **Concluída quando:** nenhuma referência a `janela` ou `#sair` resta em `src/partida`, `jogo.html` e `scripts`.
+- **Depende de:** 1. **Paralelizável com:** 3 a 8.
+- **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim.
 
-| Onda | Itens | Arquivos exclusivos | Critérios de teste e conclusão | Confiança |
-|---|---|---|---|---|
-| **2 — Partida ligada** | 7 | `src/partida/**`, `jogo.html`, `src/ui/componentes/{pausa,resultado}.ts` e `pausa-resultado.css`, `tests/partida/**` (exceto `geometria.test.ts`), `scripts/capturas-jogo.mjs`, `docs/piloto/**` | pausar no meio do salto, do dado e da máquina; recarregar em `rolar` e `mover`; resultado com 2, 3 e 4; diálogo centralizado; Fredoka aplicada; nome digitado do convidado na HUD e no resultado | alta |
-| **3 — Telas ligadas** | 8 | `index.html`, resto de `src/ui/**`, `tests/ui/**`, `scripts/capturas-telas.mjs`, `docs/telas/**` | voltar em cada tela; continuar com save válido, inválido e ausente; confirmação antes de substituir; fonte 1,3x e 2x; rodapé e nomes de convidados sem regressão | alta, com 8.2 a reconferir na junção |
-| **4 — Cena: qualidade e símbolos** | 9 | `src/scene/**`, `tests/scene/**`, `tests/partida/geometria.test.ts` | níveis com tempos simulados; contexto recuperado com a mesma imagem; símbolos legíveis; moldura igual à do início | alta |
-| **5 — Som e vibração (em execução)** | 10 | `src/efeitos/**`, `tests/efeitos/**` | cada evento gera o efeito certo; desligado = silêncio; máquina não vibra | alta |
-| **6 — Plataforma e retomada** | 11 | `src/plataforma/**`, `src/shared/retomada.ts`, `src/engine/validar.ts`, `tests/plataforma/**`, `tests/retomada/**` | diálogo fecha antes da pilha; cada corrupção rejeitada; continuação idêntica | alta |
-| **7 — Android nativo** | 12 | `android/**`, `recursos/**` | uma chamada `assembleDebug assembleRelease`, com e sem chave descartável | alta |
-| **8 — CI, E2E e emulador** | 13 | `.github/**`, `scripts/verificar-apk.mjs`, `scripts/android/**`, `tests/e2e/**` | verificador aprova APK bom e reprova alterado; cenários carregam; AVD de tablet API 36 inicia | alta |
-| **9 — Loja e manual** | 14 | `docs/loja/**`, `docs/manual.md`, `scripts/capturas-loja.mjs` | textos nos limites; medidas conferidas pelo script | alta |
+### Onda 3 — Cena — Estado: pendente · Confiança: alta
+- **Objetivo:** cor legível por símbolo, moldura igual e proteção para aparelho lento.
+- **Arquivos:** `src/scene/**`, `tests/scene/**`, `tests/partida/geometria.test.ts`.
+- **Passos:** Item 13. Assinaturas públicas da `Cena` não mudam.
+- **Critérios de teste:** `npx vitest run tests/scene tests/partida/geometria.test.ts`; conferência visual nas medidas do Redmi; símbolo do peão com pelo menos 12 px CSS nelas.
+- **Concluída quando:** as quatro cores se distinguem em uma captura em tons de cinza.
+- **Depende de:** 1. **Paralelizável com:** 2 e 4 a 8.
+- **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim; imagens de conferência ficam na pasta temporária.
 
-- **Sem repetição:** a 2 não mexe em som nem animação, só troca a vibração provisória pela plataforma. A 3 não refaz o rodapé nem os nomes de convidados. A 4 não cria efeitos, só os desliga no nível `baixa`.
-- **API congelada:** a 2 usa a `Cena` da Onda 0; a 4 não muda assinaturas públicas.
-- **Moldura:** a 3 e a 4 usam o mesmo token, criado na 1.
-- **Onda 7:** `ANDROID_HOME` só no processo; não editar os Gradle gerados pelo `cap sync`.
-- **Onda 8:** o AVD novo fica em `D:/emuladores`, com o README de lá atualizado. Os E2E completos só passam na Onda 10.
-- **Pedido fora do próprio dono:** não editar; registrar em `DÚVIDAS:`.
+### Onda 4 — Telas — Estado: pendente · Confiança: alta
+- **Objetivo:** moldura pela cor comum e medidas do tablet cobertas.
+- **Arquivos:** `src/ui/fundo/cena.ts`, `src/ui/main.ts`, `scripts/capturas-telas.mjs`, `docs/telas/**`, `tests/ui/**`.
+- **Passos:** Item 14a.
+- **Critérios de teste:** `npx vitest run tests/ui` e `node scripts/capturas-telas.mjs` sem problemas nas seis medidas completas.
+- **Concluída quando:** o início mantém a cor e o script passa.
+- **Depende de:** 1. **Paralelizável com:** 2, 3 e 5 a 8.
+- **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim.
 
-### Onda 10 — Integração e release candidata · Confiança: alta
-- **Objetivo:** provar o conjunto e gerar o APK assinado.
-- **Arquivos:** correções pontuais em qualquer pasta, `docs/diario.md`, imagens da loja.
-- **Passos:** ao mesmo tempo, `npm run verificar`, E2E em partes e Gradle; depois, emulador API 35 (telefone) e em seguida API 36 (tablet). Criar a chave definitiva fora do repo; gerar APK e AAB assinados; capturas da loja.
-- **Critérios de teste:** cenários da tabela; encerrar o processo no meio da partida; girar; fonte 2x; TalkBack; instalar por cima mantendo a partida.
-- **Concluída quando:** o CI está verde e o APK assinado passa no verificador.
-- **Depende de:** 0 a 9. **Paralelizável com:** a parte A da 11, se ela ainda estiver aberta
-- **Precisa de servidor/infra:** sim. **Worktree viável:** não (emulador e chave únicos)
+### Onda 5 — Música — Estado: pendente · Confiança: alta
+- **Objetivo:** menos tempo com duas faixas na memória.
+- **Arquivos:** `src/musica/tocador.ts`, `tests/musica/tocador.test.ts`.
+- **Passos:** Item 14b.
+- **Critérios de teste:** `npx vitest run tests/musica`.
+- **Concluída quando:** a segunda faixa só carrega a 18 s do fim (15 s antes da mistura).
+- **Depende de:** nenhuma. **Paralelizável com:** 1 a 4 e 6 a 8.
+- **Precisa de servidor/infra:** não. **Worktree viável:** sim.
 
-### Onda 11 — Tablet real e 1.0 · Confiança: alta no roteiro; resultado depende do aparelho
-Aparelho: Redmi Pad 2, WebView 159, 2560×1600, 360 dpi, cerca de 1138×711 px CSS.
-- **Parte A — medição antecipada (agora, com o APK do piloto):**
-  - cerca de 1 minuto: 20 s deitado, 20 s em pé e 20 s com muitos peões se movendo;
-  - registrar mediana, p95, tempo de abertura e se o app abre sem `INTERNET`;
-  - repetir depois da Onda 0, para saber quanto os efeitos custam. O resultado calibra o Item 9.3.
-- **Parte B — aceite (depois da Onda 10):**
-  - mediana ≤ 20 ms e p95 ≤ 33 ms; abertura até o menu ≤ 3 s;
-  - som, vibração, voltar, rotação e retomada; uma partida Rápida completa com 4 participantes;
-  - 20 minutos contínuos para calor, memória e queda de desempenho. É a exceção ao limite de 1 minuto, porque o aquecimento demora a aparecer.
-- **Arquivos:** `src/scene/qualidade.ts` e volumes em `src/efeitos/**` (só na parte B), `docs/diario.md`.
-- **Concluída quando:** o usuário joga e aprova; depois, etiqueta `v1.0.0`.
-- **Depende de:** A: APK do piloto. B: Onda 10. **Paralelizável com:** A: todas. B: nenhuma
-- **Precisa de servidor/infra:** sim, tablet por USB. **Worktree viável:** não
+### Onda 6 — Android nativo — Estado: pendente · Confiança: alta
+- **Objetivo:** ícone, abertura e release assinável.
+- **Arquivos:** `android/app/build.gradle`, `android/app/src/main/**`, `recursos/**`, `scripts/gerar-icones.mjs`, `docs/loja/icone-512.png`.
+- **Passos:** Itens 14c e 15. Não editar os Gradle gerados.
+- **Critérios de teste:** `assembleDebug assembleRelease` numa só chamada, sem chave e depois com chave descartável criada na pasta temporária.
+- **Concluída quando:** os dois casos geram APK, `apksigner` valida o segundo e nenhum `splash.png` resta.
+- **Depende de:** nenhuma. **Paralelizável com:** 1 a 5, 7 e 8.
+- **Precisa de servidor/infra:** Gradle, na fila. **Worktree viável:** sim.
 
-**Obrigatoriamente em série:** junção do Capacitor; junção das telas antes da Onda 3; `package.json`, lock e `cap sync` (só Onda 1); `cena.ts`, `partida.ts` e `main.ts` da Onda 0 antes das Ondas 2 e 4; aplicação dos patches; criação da chave; Gradle; emulador; tablet.
+### Onda 7 — CI e E2E — Estado: pendente · Confiança: alta no desenho
+- **Objetivo:** verificação automática do jogo e do APK.
+- **Arquivos:** `.github/**`, `scripts/verificar-apk.mjs`, `tests/e2e/**`.
+- **Passos:** Item 16.
+- **Critérios de teste:** o verificador reprova um APK de depuração; o cenário 7 e a parte de telas do 4 passam já nesta onda.
+- **Concluída quando:** todos os cenários estão escritos. Os que dependem da Onda 2 passam na Onda 9.
+- **Depende de:** nenhuma. **Paralelizável com:** 1 a 6 e 8.
+- **Precisa de servidor/infra:** Vite local, Chrome e um APK. **Worktree viável:** sim.
+
+### Onda 8 — Loja e manual — Estado: pendente · Confiança: alta
+- **Objetivo:** textos, roteiro e script de imagens prontos.
+- **Arquivos:** `docs/loja/**` (exceto `icone-512.png`), `docs/manual.md`, `scripts/capturas-loja.mjs`.
+- **Passos:** Item 17.
+- **Critérios de teste:** o script confere limites de texto e medidas das imagens.
+- **Concluída quando:** só restam os dados que dependem do usuário.
+- **Depende de:** nenhuma. **Paralelizável com:** 1 a 7.
+- **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim.
+
+### Onda 9 — Integração e release — Estado: pendente · Confiança: alta
+- **Objetivo:** provar o conjunto e gerar APK e AAB assinados.
+- **Arquivos:** correções pontuais em qualquer pasta, `README.md`, `docs/**`.
+- **Passos, em série:**
+  1. juntar 1, 2, 3, 4, 5, 6, 7 e 8, nessa ordem;
+  2. `npm ci`, suíte completa, E2E e capturas;
+  3. `npm run build`, `npx cap sync android` e Gradle;
+  4. CI verde no GitHub;
+  5. telefone no emulador API 35 que já existe (`D:/emuladores/iniciar-telefone.ps1`), sem apagar dados de outros apps;
+  6. após a decisão da chave, o usuário digita as senhas no `keytool`, e então `assembleRelease bundleRelease`;
+  7. gerar as imagens da loja e atualizar os documentos.
+- **Critérios de teste:** cenários da tabela; recorte de câmera simulado; fonte do sistema em 1,3x e 2x; processo encerrado no meio da partida; release instalado por cima de release, mantendo a partida.
+- **Concluída quando:** o CI está verde e `verificar-apk.mjs --assinado` aprova.
+- **Depende de:** 1 a 8; o passo 6 depende da decisão da chave. **Paralelizável com:** nenhuma.
+- **Precisa de servidor/infra:** emulador, Gradle e GitHub. **Worktree viável:** não (emulador e chave únicos).
+
+### Onda 10 — Tablet e 1.0 — Estado: pendente · Confiança: alta no roteiro; o resultado depende do aparelho
+- **Objetivo:** aceite no Redmi Pad 2.
+- **Arquivos:** limites em `src/scene/qualidade.ts`, `docs/piloto.md`, `docs/diario.md`.
+- **Passos:**
+  1. combinar o horário, porque o tablet está em uso;
+  2. avisar que a versão de depuração precisa ser desinstalada uma vez, o que **apaga jogadores, ajustes e partida salva**, e só seguir com o aceite do usuário;
+  3. instalar o release e medir 30 s em pé e 30 s deitado;
+  4. testar voltar, pausa, minimizar, tela acesa além do tempo de bloqueio, som, vibração, giro e TalkBack;
+  5. medir a memória no "Variar" antes, durante e depois de uma troca de faixa;
+  6. jogar uma partida Rápida completa e deixar 20 minutos contínuos, para calor e memória.
+- **Critérios de teste:** mediana até 16 ms e p95 até 33 ms; menu em até 3 s; memória sem crescimento contínuo entre trocas; qualidade não cai no tablet.
+- **Concluída quando:** o usuário aprova; depois, etiqueta `v1.0.0`.
+- **Depende de:** 9. **Paralelizável com:** nenhuma.
+- **Precisa de servidor/infra:** tablet por USB. **Worktree viável:** não.
 
 ## Pontos de validação
-- **Felizes:** 1 humano × 3 máquinas; 4 humanos; mistura; Clássico e Rápido; revanche.
-- **Regressão:** os 75 testes atuais; `?config=`, `semente` e `?pular=`; toque no peão e no dado; girar a câmera.
-- **Atenção:** app em segundo plano na vez da máquina; dois toques rápidos no dado; voltar com confirmação aberta; save na fase `mover`; retomar com som desligado; pausa durante o confete.
+- **Felizes:** 1 pessoa contra 3 robôs; 4 pessoas; Clássico e Rápido; jogar de novo mantendo a música.
+- **Regressão:** os 344 testes atuais; `?config=`, `semente` e `?pular=`; toque no peão e no dado; pinça; vista padrão; save antigo.
+- **Atenção:** pausar durante o confete não faz nada; minimizar com a pausa aberta; desligar a música na pausa e religar no tabuleiro; girar com os números visíveis; dois toques rápidos em botões de peão.
 
 ## Riscos
-- **Efeitos pesarem no tablet** → medir antes e depois da Onda 0; no nível `baixa` eles somem.
-- **Onda 0 atrasar** → só a 2 e a 4 esperam; 3, 6, 7, 8 e 9 seguem.
-- **Capacitor do piloto mudar antes do commit** → reconferir os before dos Itens 5 e 12 na junção.
-- **App não abrir sem `INTERNET`** → conferido na Onda 11, parte A; se falhar, a permissão volta.
-- **Perda da chave** → cópia de segurança antes de instalar a 1.0; sem ela, não há atualização por cima.
-- **Assinatura diferente na Play** → fornecer a mesma chave ao configurar o Play App Signing.
-- **WebView antigo** → testar no emulador API 35 e mostrar mensagem quando o 3D falhar.
-- **Visual atrai crianças** → a Play pode aplicar a política Famílias mesmo declarando 13+; sem coleta nem anúncios, o impacto é menor.
+- **`appStateChange` se comportar diferente do esperado** → o teste no emulador vem antes do tablet; o plano B é usar a página também no app, trocando uma condição em `aparelho.ts`.
+- **Símbolos custarem quadros** (até quatro desenhos a mais) → medir na Onda 10; a queda automática protege.
+- **Troca de assinatura apagar dados do tablet** → aviso e aceite antes; depois disso, atualizações entram por cima.
+- **Perda da chave** → cópia de segurança conferida antes de instalar a 1.0.
+- **CI sem placa de vídeo** → WebGL por software e telas pequenas; se ficar instável, o E2E continua obrigatório na máquina local.
+- **Visual atrair crianças** → a Play pode aplicar a política Famílias; sem coleta nem anúncios, o impacto é menor.
+- **Conflito com o commit do botão voltar** → Ondas 2 e 4 partem dele.
 
 ## Premissas críticas
-1. O motor é a única fonte do estado, e o estado é JSON completo, com semente.
-2. Capacitor permanece na linha 8 com Node 22.
-3. Cada página registra os próprios ouvintes nativos.
-4. Nenhuma chave ou senha entra no repositório público.
-5. Toda animação e espera da partida passa por `Cena.animar()`; é isso que torna a pausa completa.
-6. A Onda 0 integra antes da 2 e da 4, e nenhuma onda de 2 a 9 altera arquivo de outra.
-7. O APK final não contém biblioteca nativa.
+1. Toda animação e espera da partida passa pelo `Relogio` da `Cena`; por isso pausar a cena congela tudo.
+2. No app, só o plugin informa o segundo plano; no navegador, só a página.
+3. Os ouvintes nativos somem na troca de página, mas o sinal de tela acesa permanece.
+4. Nenhuma chave, senha ou caminho de chave entra no repositório público.
+5. Nenhuma onda de 1 a 8 altera arquivo de outra.
+6. O formato da partida salva não muda, e saves atuais continuam válidos.
 
 ## Pendências
-- **Telas em andamento** — [lacuna técnica] após a junção, preencher o before do 8.2 e reconferir `telas.css` e `capturas-telas.mjs`. Bloqueia só a Onda 3.
-- **Capacitor** — [lacuna técnica] falta o commit do piloto. O APK ainda não existia na leitura.
-- **Módulo de som** — [lacuna técnica] nada gravado quando li; conferir a assinatura de `criarEfeitos` antes do passo 15.5.
-- **Chave de assinatura** — [decisão do usuário] local e cópia. Recomendo `D:/chaves/ludo-3d/` e cópia em pasta privada do Drive. Bloqueia só o fim da Onda 10.
-- **Público-alvo** — [decisão do usuário] recomendo 13+ com conteúdo livre. Não bloqueia a 1.0.
-- **Privacidade** — [decisão do usuário] titular, contato e endereço público; confirmar se valem os dados da rede Utilzi. Não bloqueia a 1.0.
+- **Chave de assinatura** — [decisão do usuário] local e cópia. Bloqueia o passo 6 da Onda 9 e a Onda 10.
+- **Público-alvo na Play** — [decisão do usuário] recomendação: 13 anos ou mais, conteúdo livre. Bloqueia só o envio à loja.
+- **Página de privacidade** — [decisão do usuário] titular, contato e endereço público. Bloqueia só o envio à loja.
+- **Botão voltar** — [lacuna técnica] falta o commit do orquestrador. Bloqueia a Onda 1 e, por ela, as Ondas 2, 3 e 4.
+- **Imagem do runner do GitHub** — [lacuna técnica] a presença do SDK 36 só se confirma na primeira execução. Não bloqueia as outras ondas.
