@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ludo 3D: audição dos sons</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; max-width: 420px; }
+    button { display: block; width: 100%; min-height: 48px; margin: 6px 0; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Sons do Ludo 3D</h1>
+  <div id="botoes"></div>
+  <script type="module">
+    import { criarEfeitos } from './index.ts';
+
+    // só para audição em desenvolvimento (npm run dev -> /src/efeitos/demo.html)
+    const efeitos = criarEfeitos();
+    const humano = { humano: true };
+    const cor = 'vermelho';
+    const botao = (rotulo, tocar) => {
+      const b = document.createElement('button');
+      b.textContent = rotulo;
+      b.onclick = tocar;
+      document.getElementById('botoes').append(b);
+    };
+    const dado = (duracaoMs) => () => efeitos.evento({ tipo: 'rolou', cor, valor: 6 }, { humano: true, duracaoMs });
+    const moveu = (de, para) => ({ tipo: 'moveu', cor, peao: 0, de, para, caminho: [para] });
+
+    botao('Dado (normal)', dado(850));
+    botao('Dado (lento)', dado(1275));
+    botao('Dado (rápido)', dado(382));
+    botao('Andar 6 casas', () => {
+      efeitos.evento(moveu(0, 6), humano);
+      for (let i = 0; i < 6; i++) setTimeout(() => efeitos.passo(), i * 170);
+    });
+    botao('Saída da base', () => efeitos.evento(moveu(-1, 0), humano));
+    botao('Captura', () => efeitos.evento({ tipo: 'capturou', cor, vitima: 'verde', peao: 0, de: 3 }, humano));
+    botao('Casa segura', () => efeitos.evento(moveu(5, 8), humano));
+    botao('Chegada ao centro', () => efeitos.evento({ tipo: 'chegou', cor, peao: 0 }, humano));
+    botao('Sua vez', () => efeitos.suaVez());
+    botao('Terceiro 6', () => efeitos.evento({ tipo: 'terceiroSeis', cor }, humano));
+    botao('Toque de botão', () => efeitos.toque());
+    botao('Vitória', () => efeitos.evento({ tipo: 'venceu', cor }, humano));
+  </script>
+</body>
+</html>
