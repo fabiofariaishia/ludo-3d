@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silhueta do peão e do dado de recursos/icone.svg, para os ícones temáticos do Android 13+. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateY="3.5">
+    <group android:translateX="28.6" android:translateY="20.4" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:fillColor="#FFFFFF" android:pathData="M8,52c0,-12 9,-17 11,-27h10c2,10 11,15 11,27 -8,6 -24,6 -32,0z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M12,16a12,12 0,1 1,24 0a12,12 0,1 1,-24 0z"/>
+    </group>
+    <!-- Três faces separadas por frestas, com os pontos vazados -->
+    <group android:pivotX="69" android:pivotY="62.75" android:translateX="2" android:translateY="-22.25" android:rotation="12" android:scaleX="0.83" android:scaleY="0.83">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M69,49L80.5,55.5L69,62L57.5,55.5z M66,55.5a3,1.9 0,1 0,6 0a3,1.9 0,1 0,-6 0z"/>
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M56.8,57.2L68.2,63.7V76.5L56.8,70z M59,62.3a1.8,2.1 0,1 0,3.6 0a1.8,2.1 0,1 0,-3.6 0z M62.6,70a1.8,2.1 0,1 0,3.6 0a1.8,2.1 0,1 0,-3.6 0z"/>
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M69.8,63.7L81.2,57.2V70L69.8,76.5z M70.8,70.6a1.6,1.9 0,1 0,3.2 0a1.6,1.9 0,1 0,-3.2 0z M73.9,66.8a1.6,1.9 0,1 0,3.2 0a1.6,1.9 0,1 0,-3.2 0z M77,63a1.6,1.9 0,1 0,3.2 0a1.6,1.9 0,1 0,-3.2 0z"/>
+    </group>
+    </group>
+</vector>

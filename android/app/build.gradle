@@ -1,5 +1,10 @@
 apply plugin: 'com.android.application'
 
+// Fica fora do repositório. Sem a variável, o release sai sem assinatura.
+def arquivoChave = System.getenv('LUDO_KEYSTORE_PROPERTIES')
+def chave = new Properties()
+if (arquivoChave) { file(arquivoChave).withInputStream { chave.load(it) } }
+
 android {
     namespace = "br.com.ludo3d"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -8,7 +13,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +21,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (arquivoChave) {
+            release {
+                storeFile file(chave['storeFile'])
+                storePassword chave['storePassword']
+                keyAlias chave['keyAlias']
+                keyPassword chave['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (arquivoChave) { signingConfig signingConfigs.release }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -1371,7 +1371,8 @@ flowchart LR
 - **Depende de:** commit do botão voltar. **Paralelizável com:** 5, 6, 7 e 8.
 - **Precisa de servidor/infra:** não. **Worktree viável:** sim.
 
-### Onda 2 — Partida — Estado: pendente · Confiança: alta
+### Onda 2 — Partida — Estado: em execução · Confiança: alta
+- **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda2-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda2-t1.basetree`
 - **Objetivo:** pausa, resultado, segundo plano, tela acesa e botões de peão.
 - **Arquivos:** `jogo.html`, `src/partida/**`, `src/ui/componentes/{pausa,resultado}.ts`, `src/ui/componentes/pausa-resultado.css`, `tests/partida/**` (exceto `geometria.test.ts`), `tests/regras/conducao.test.ts`, `scripts/capturas-jogo.mjs`, `docs/piloto/**`, `docs/piloto.md`.
 - **Passos:** Itens 5 a 12.
@@ -1380,7 +1381,8 @@ flowchart LR
 - **Depende de:** 1. **Paralelizável com:** 3 a 8.
 - **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim.
 
-### Onda 3 — Cena — Estado: pendente · Confiança: alta
+### Onda 3 — Cena — Estado: em execução · Confiança: alta
+- **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda3-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda3-t1.basetree`
 - **Objetivo:** cor legível por símbolo, moldura igual e proteção para aparelho lento.
 - **Arquivos:** `src/scene/**`, `tests/scene/**`, `tests/partida/geometria.test.ts`.
 - **Passos:** Item 13. Assinaturas públicas da `Cena` não mudam.
@@ -1389,7 +1391,8 @@ flowchart LR
 - **Depende de:** 1. **Paralelizável com:** 2 e 4 a 8.
 - **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim; imagens de conferência ficam na pasta temporária.
 
-### Onda 4 — Telas — Estado: pendente · Confiança: alta
+### Onda 4 — Telas — Estado: em execução · Confiança: alta
+- **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda4-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda4-t1.basetree`
 - **Objetivo:** moldura pela cor comum e medidas do tablet cobertas.
 - **Arquivos:** `src/ui/fundo/cena.ts`, `src/ui/main.ts`, `scripts/capturas-telas.mjs`, `docs/telas/**`, `tests/ui/**`.
 - **Passos:** Item 14a.
@@ -1408,7 +1411,7 @@ flowchart LR
 - **Depende de:** nenhuma. **Paralelizável com:** 1 a 4 e 6 a 8.
 - **Precisa de servidor/infra:** não. **Worktree viável:** sim.
 
-### Onda 6 — Android nativo — Estado: em execução · Confiança: alta
+### Onda 6 — Android nativo — Estado: passou · Confiança: alta
 - **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda6-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda6-t1.basetree`
 - **Objetivo:** ícone, abertura e release assinável.
 - **Arquivos:** `android/app/build.gradle`, `android/app/src/main/**`, `recursos/**`, `scripts/gerar-icones.mjs`, `docs/loja/icone-512.png`.
@@ -1418,7 +1421,7 @@ flowchart LR
 - **Depende de:** nenhuma. **Paralelizável com:** 1 a 5, 7 e 8.
 - **Precisa de servidor/infra:** Gradle, na fila. **Worktree viável:** sim.
 
-### Onda 7 — CI e E2E — Estado: em execução · Confiança: alta no desenho
+### Onda 7 — CI e E2E — Estado: em verificação · Confiança: alta no desenho
 - **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda7-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda7-t1.basetree`
 - **Objetivo:** verificação automática do jogo e do APK.
 - **Arquivos:** `.github/**`, `scripts/verificar-apk.mjs`, `tests/e2e/**`.
@@ -1428,7 +1431,7 @@ flowchart LR
 - **Depende de:** nenhuma para começar; o cenário 4 só é conferido depois do commit do botão voltar. **Paralelizável com:** 1 a 6 e 8.
 - **Precisa de servidor/infra:** Vite local, Chrome e um APK. **Worktree viável:** sim.
 
-### Onda 8 — Loja e manual — Estado: em execução · Confiança: alta
+### Onda 8 — Loja e manual — Estado: passou · Confiança: alta
 - **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda8-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda8-t1.basetree`
 - **Objetivo:** textos, roteiro e script de imagens prontos.
 - **Arquivos:** `docs/loja/**` (exceto `icone-512.png`), `docs/manual.md`, `scripts/capturas-loja.mjs`.

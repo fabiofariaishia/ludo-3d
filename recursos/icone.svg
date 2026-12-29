@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Tudo dentro da zona segura do ícone adaptável: círculo de raio 33 no centro. -->
+  <defs>
+    <linearGradient id="peao" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff6b6f"/><stop offset=".55" stop-color="#e8353b"/><stop offset="1" stop-color="#b51d24"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Tabuleiro inclinado, com a moldura azul e um canto de cada cor -->
+  <path d="M29 72v4h50v-4z" fill="#1560bd" stroke="#1560bd" stroke-width="2.500" stroke-linejoin="round"/>
+  <path d="M33 46h42l4 26H29z" fill="#fff8ec" stroke="#fff8ec" stroke-width="3.500" stroke-linejoin="round"/>
+  <g stroke="#fff8ec" stroke-width="1.600" stroke-linejoin="round">
+    <path d="M33 46h21v12H31.150z" fill="#e8353b"/>
+    <path d="M54 46h21l1.850 12H54z" fill="#1fa855"/>
+    <path d="M54 58h22.850L79 72H54z" fill="#ffc21a"/>
+    <path d="M31.150 58H54v14H29z" fill="#2478e8"/>
+  </g>
+  <g fill="#fff8ec">
+    <ellipse cx="38" cy="51.500" rx="3.600" ry="2.600"/>
+    <ellipse cx="70" cy="51.500" rx="3.600" ry="2.600"/>
+    <ellipse cx="72" cy="65.500" rx="4" ry="3"/>
+    <ellipse cx="36" cy="65.500" rx="4" ry="3"/>
+  </g>
+
+  <!-- Peão -->
+  <ellipse cx="51" cy="66.500" rx="16" ry="4.500" fill="#000" opacity=".28"/>
+  <g transform="translate(28.600 20.400) scale(.85)">
+    <path id="corpo" d="M8 52c0-12 9-17 11-27h10c2 10 11 15 11 27-8 6-24 6-32 0z" fill="url(#peao)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="24" cy="16" r="12" fill="url(#peao)" stroke="#fff" stroke-width="3"/>
+    <ellipse cx="19.500" cy="11" rx="4.500" ry="2.800" fill="#fff" opacity=".75" transform="rotate(-35 19.500 11)"/>
+    <path d="M14 48c0-7 4-10 6-16" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.800" stroke-linecap="round"/>
+  </g>
+
+  <!-- Dado, no ar, como quem acabou de ser lançado -->
+  <g transform="translate(70 40.500) rotate(12) scale(.83) translate(-69 -62.750)">
+  <g stroke-linejoin="round">
+    <path d="M69 49.500L80.500 56v13.500L69 76 57.500 69.500V56z" fill="#1d2433" stroke="#1d2433" stroke-width="3.600"/>
+    <g stroke-width="1.200">
+      <path d="M69 49.500L80.500 56 69 62.500 57.500 56z" fill="#ffffff" stroke="#ffffff"/>
+      <path d="M57.500 56L69 62.500V76L57.500 69.500z" fill="#eadfc9" stroke="#eadfc9"/>
+      <path d="M69 62.500L80.500 56v13.500L69 76z" fill="#cbbd9f" stroke="#cbbd9f"/>
+    </g>
+  </g>
+  <ellipse cx="69" cy="56" rx="3" ry="1.800" fill="#e8353b"/>
+  <g fill="#1d2433">
+    <ellipse cx="60.800" cy="62" rx="1.600" ry="2" transform="rotate(-20 60.800 62)"/>
+    <ellipse cx="65.700" cy="69.500" rx="1.600" ry="2" transform="rotate(-20 65.700 69.500)"/>
+    <ellipse cx="72.300" cy="70" rx="1.600" ry="2" transform="rotate(20 72.300 70)"/>
+    <ellipse cx="74.800" cy="66" rx="1.600" ry="2" transform="rotate(20 74.800 66)"/>
+    <ellipse cx="77.300" cy="62" rx="1.600" ry="2" transform="rotate(20 77.300 62)"/>
+  </g>
+  </g>
+</svg>
