@@ -42,7 +42,7 @@ describe('jogadores', () => {
 describe('ajustes', () => {
   it('salva e lê', () => {
     const d = deposito();
-    const a = { som: false, vibracao: false, velocidade: 'rapida' as const, reduzirMovimento: true };
+    const a = { ...AJUSTES_PADRAO, som: false, vibracao: false, velocidade: 'rapida' as const, reduzirMovimento: true, faixa: 'paz', volumeMusica: 10 };
     expect(salvarAjustes(d, a)).toBe(true);
     expect(lerAjustes(d)).toEqual(a);
   });

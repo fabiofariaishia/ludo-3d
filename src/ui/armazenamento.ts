@@ -1,3 +1,5 @@
+import { FAIXAS, VARIAR } from '../musica/faixas';
+import { normalizarVolume } from '../musica/volume';
 import { CORES, type Cor } from '../shared/config';
 
 /** Jogador cadastrado no aparelho. */
@@ -13,6 +15,13 @@ export interface Ajustes {
   vibracao: boolean;
   velocidade: 'lenta' | 'normal' | 'rapida';
   reduzirMovimento: boolean;
+  /** `som` liga os efeitos; este, a música de fundo. */
+  musica: boolean;
+  /** Id de uma faixa ou `variar`. */
+  faixa: string;
+  /** De 0 a 100. */
+  volumeEfeitos: number;
+  volumeMusica: number;
 }
 
 export type Deposito = Pick<Storage, 'getItem' | 'setItem'>;
@@ -21,7 +30,10 @@ export const MAX_JOGADORES = 4;
 export const MAX_NOME = 14;
 export const CHAVE_JOGADORES = 'ludo3d.jogadores';
 export const CHAVE_AJUSTES = 'ludo3d.ajustes';
-export const AJUSTES_PADRAO: Readonly<Ajustes> = { som: true, vibracao: true, velocidade: 'normal', reduzirMovimento: false };
+export const AJUSTES_PADRAO: Readonly<Ajustes> = {
+  som: true, vibracao: true, velocidade: 'normal', reduzirMovimento: false,
+  musica: true, faixa: FAIXAS[0]!.id, volumeEfeitos: 80, volumeMusica: 40,
+};
 
 function lerJson(deposito: Deposito, chave: string): unknown {
   try {
@@ -72,6 +84,10 @@ export function lerAjustes(deposito: Deposito, prefereReduzir = false): Ajustes 
     vibracao: logico(bruto.vibracao, AJUSTES_PADRAO.vibracao),
     velocidade: (['lenta', 'normal', 'rapida'] as const).find((v) => v === bruto.velocidade) ?? AJUSTES_PADRAO.velocidade,
     reduzirMovimento: logico(bruto.reduzirMovimento, prefereReduzir),
+    musica: logico(bruto.musica, AJUSTES_PADRAO.musica),
+    faixa: [VARIAR, ...FAIXAS.map((f) => f.id)].find((id) => id === bruto.faixa) ?? AJUSTES_PADRAO.faixa,
+    volumeEfeitos: normalizarVolume(bruto.volumeEfeitos, AJUSTES_PADRAO.volumeEfeitos),
+    volumeMusica: normalizarVolume(bruto.volumeMusica, AJUSTES_PADRAO.volumeMusica),
   };
 }
 

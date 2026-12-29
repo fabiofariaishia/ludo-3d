@@ -243,3 +243,23 @@ describe('falhas nunca interrompem a partida', () => {
     expect(contexto.nos.slice(antes).filter((n) => !n.solto)).toEqual([]);
   });
 });
+
+describe('volume dos efeitos', () => {
+  const mestre = (c: ContextoFalso) => c.nos.find((n) => n.especie === 'ganho')!.gain;
+
+  it('usa o volume escolhido ao criar a saída e ajusta sem recriar', () => {
+    const { efeitos, contexto, criarContexto } = montar();
+    efeitos.definir({ som: true, vibracao: true, volumeEfeitos: 40 });
+    efeitos.toque();
+    expect(mestre(contexto).value).toBeCloseTo(0.2);
+    efeitos.definir({ som: true, vibracao: true, volumeEfeitos: 100 });
+    expect(mestre(contexto).eventos.at(-1)!.valor).toBeCloseTo(1.25);
+    expect(criarContexto).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem volume informado, o som fica como antes', () => {
+    const { efeitos, contexto } = montar();
+    efeitos.toque();
+    expect(mestre(contexto).value).toBeCloseTo(0.8);
+  });
+});
