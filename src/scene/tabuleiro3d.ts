@@ -1,5 +1,5 @@
 /** Tabuleiro procedural, fundido numa única malha (uma chamada de desenho). */
-import { BufferGeometry, Color, CylinderGeometry, Mesh, MeshStandardMaterial, Shape } from 'three';
+import { BufferGeometry, Color, CylinderGeometry, Mesh, MeshLambertMaterial, Shape } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ESTRELAS, SAIDAS } from '../engine/tabuleiro';
 import { CORES } from '../shared/config';
@@ -84,7 +84,8 @@ export function criarTabuleiro(): Mesh {
 
   const malha = new Mesh(
     mergeGeometries(partes),
-    new MeshStandardMaterial({ vertexColors: true, roughness: 0.38 }),
+    // cobre quase toda a tela: sombreamento simples, bem mais barato que o físico
+    new MeshLambertMaterial({ vertexColors: true }),
   );
   malha.receiveShadow = true;
   return malha;
