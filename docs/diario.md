@@ -35,3 +35,4 @@
 - Rápido passa a terminar com 2 peões no centro. Simulação de 600 partidas, nível médio, média de lançamentos com 4 e com 2 jogadores: Clássico 475 / 175; Rápido com 4 peões 439 / 159; com 2 peões 216 / 85; com 1 peão 108 / 48. Em implementação em `../jogo_ludo-regras`.
 - Versão com sons, zoom e salvamento gerada (293 testes); instalação e conferência no tablet em andamento.
 - Novo pedido: música de fundo com escolha no início, botões de efeitos e de música no tabuleiro e volumes separados. Tira "música" da lista de cortes do plano 001. Pesquisa de faixas em andamento; a implementação começa depois da junção da Onda 0, porque mexe em `src/efeitos`, `src/partida` e `jogo.html`.
+- Rápido com 2 peões juntado no `main`; difícil vence o médio em 53,8% a 62,6% das partidas. Na junção da Onda 0, usar `peoesParaVencer` em `src/engine/validar.ts` e no texto de vitória de `src/partida/main.ts`.
