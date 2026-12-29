@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#17375e" />
+    <link rel="icon" href="data:," />
+    <title>Ludo 3D</title>
+  </head>
+  <body>
+    <canvas id="cena" aria-label="Tabuleiro de Ludo"></canvas>
+    <div id="hud">
+      <ul id="jogadores"></ul>
+      <div id="controle">
+        <p id="mensagem" role="status" aria-live="polite"></p>
+        <button id="lancar" type="button" aria-label="Lançar o dado" disabled></button>
+        <p id="aviso" hidden></p>
+      </div>
+      <button id="sair" type="button" aria-label="Sair da partida">✕</button>
+    </div>
+    <div id="janela" class="veu" hidden>
+      <div class="cartao" role="dialog" aria-modal="true" aria-labelledby="janela-titulo">
+        <div id="janela-selo" aria-hidden="true"></div>
+        <h1 id="janela-titulo"></h1>
+        <p id="janela-texto"></p>
+        <div class="botoes">
+          <button id="janela-principal" type="button"></button>
+          <button id="janela-outro" type="button"></button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/partida/main.ts"></script>
+  </body>
+</html>
