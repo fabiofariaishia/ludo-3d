@@ -11,3 +11,7 @@
 - Decisões abertas para o usuário: cópia da chave de assinatura, público-alvo e dados da página de privacidade.
 - Telas prontas e juntadas no `main` (23 testes). Em ajuste: corte do tabuleiro no início, acentos em texto pequeno e posição das estrelas. Imagens em `docs/telas/`.
 - Posição das cores com a câmera padrão: vermelho em cima à esquerda, verde em cima à direita, amarelo embaixo à direita, azul embaixo à esquerda.
+- Partida 3D jogável juntada no `main` (75 testes, build ok). Falta do piloto: APK, instalação e medição no Redmi Pad 2, já conectado e autorizado.
+- Telas vistas no Chrome do Redmi Pad 2 em pé: nítidas e inteiras. Ajuste pendente: "Começar partida" cobre parte da última regra.
+- Planner completando os before do plano; depois, verificação pelo checker.
+- Regra do usuário: comandos lentos divididos em partes simultâneas, sem cortar verificações; scripts de medição em cerca de 1 minuto quando der resultado confiável.
