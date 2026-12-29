@@ -11,7 +11,7 @@ const participantes: Participante[] = [
 ];
 
 /** Joga uma partida inteira com cena, HUD e efeitos falsos, registrando a ordem das chamadas. */
-async function partidaInteira(semente: number, quem = participantes, ambiguas = 0) {
+async function partidaInteira(semente: number, quem = participantes, ambiguas = 0, estreia = false) {
   const log: string[] = [];
   const salvos: EstadoJogo[] = [];
   let partida: Partida;
@@ -69,6 +69,7 @@ async function partidaInteira(semente: number, quem = participantes, ambiguas = 
       log.push('salvar');
     },
     (p) => (vencedor = p.cor),
+    estreia,
   );
   await partida.jogar();
   return { log, salvos, vencedor };
@@ -152,5 +153,19 @@ describe('Partida: zoom', () => {
     const { log } = await partidaInteira(3, duas);
     expect(log.filter((l) => l === 'vista padrão').length).toBeGreaterThan(5);
     expect(log.indexOf('vista padrão')).toBeGreaterThan(log.indexOf('salvar'));
+  });
+});
+
+describe('Partida: quem começa', () => {
+  it('na partida nova anuncia uma vez, antes da primeira jogada', async () => {
+    const { log } = await partidaInteira(3, participantes, 0, true);
+    const anuncios = log.filter((l) => l === 'msg Marina começa!');
+    expect(anuncios).toHaveLength(1);
+    expect(log.indexOf('msg Marina começa!')).toBeLessThan(log.indexOf('salvar'));
+  });
+
+  it('ao retomar não anuncia', async () => {
+    const { log } = await partidaInteira(3);
+    expect(log.some((l) => l.endsWith('começa!'))).toBe(false);
   });
 });

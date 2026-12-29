@@ -22,6 +22,8 @@ export class Partida {
     /** Chamado a cada ação aplicada, antes de animar: é onde a partida é salva. */
     private aoMudar: (estado: EstadoJogo) => void,
     private aoVencer: (vencedor: Participante) => void,
+    /** Partida nova: diz quem foi sorteado para começar. */
+    private anunciar = false,
   ) {}
 
   private participante(cor = this.estado.jogadores[this.estado.vez]!.cor): Participante {
@@ -67,6 +69,11 @@ export class Partida {
         // o zoom é de quem estava jogando: outra pessoa começa com a vista inteira
         if (this.ultimaPessoa) await this.cena.vistaPadrao();
         this.ultimaPessoa = vez.cor;
+      }
+      if (this.anunciar) {
+        this.anunciar = false;
+        this.hud.mensagem(`${vez.nome} começa!`);
+        await this.cena.esperar(1200);
       }
       if (this.estado.fase === 'rolar') await this.rolar(vez);
       else await this.mover(vez);

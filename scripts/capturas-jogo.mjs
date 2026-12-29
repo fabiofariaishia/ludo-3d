@@ -65,7 +65,7 @@ const escolhendo = (pagina) =>
   pagina.waitForFunction(() => document.querySelector('#mensagem').textContent.includes('escolha'));
 
 try {
-  for (const tela of Object.keys(TELAS)) {
+  const fotografar = async (tela) => {
     let pagina = await abrir(tela);
     await vezDoHumano(pagina);
     await foto(pagina, `${tela}-inicio`);
@@ -84,7 +84,10 @@ try {
     await pagina.waitForSelector('#janela:not([hidden])');
     await foto(pagina, `${tela}-fim`);
     await pagina.context().close();
-  }
+  };
+  // duas telas por vez
+  const nomes = Object.keys(TELAS);
+  for (let i = 0; i < nomes.length; i += 2) await Promise.all(nomes.slice(i, i + 2).map(fotografar));
 } finally {
   await navegador.close();
   await servidor.close();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { escolherJogada } from '../../src/bot/bot';
-import { aplicar, criarPartida } from '../../src/engine/motor';
+import { aplicar, criarPartida, sortearPrimeiro } from '../../src/engine/motor';
 import type { EstadoJogo } from '../../src/engine/tipos';
 import { abrirPartida } from '../../src/partida/abertura';
 import { REGRAS_PADRAO, urlDaPartida, type ConfigPartida } from '../../src/shared/config';
@@ -125,12 +125,29 @@ describe('abrirPartida', () => {
   it('pela config, começa uma partida nova com a semente pedida', () => {
     const a = abrirPartida(urlDaPartida(config).replace('jogo.html', ''), () => 99, deposito().d)!;
     expect(a).toMatchObject({ config, recusada: false, retomada: false });
-    expect(a.estado).toEqual(nova());
+    expect(a.estado).toEqual(sortearPrimeiro(nova()));
+  });
+
+  it('a partida nova sorteia quem começa', () => {
+    const vezes = new Set(
+      Array.from({ length: 20 }, (_, i) => abrirPartida('', () => i + 1, deposito().d)!.estado.vez),
+    );
+    expect(vezes.size).toBe(4);
+  });
+
+  it('a retomada mantém a vez salva, sem sortear de novo', () => {
+    for (const vez of [0, 1]) {
+      const { d } = deposito();
+      const salvo = { ...nova(), vez };
+      salvarPartida(config, salvo, d);
+      expect(abrirPartida('?retomar=1', () => 99, d)!.estado).toEqual(salvo);
+    }
   });
 
   it('sem semente na config, sorteia uma', () => {
     const a = abrirPartida('', () => 99, deposito().d)!;
-    expect(a.estado.semente).toBe(99);
+    const cores = a.config.participantes.map((p) => p.cor);
+    expect(a.estado).toEqual(sortearPrimeiro(criarPartida(cores, a.config.regras, 99)));
   });
 
   it('continuar devolve o estado salvo, sem criar outra partida', () => {

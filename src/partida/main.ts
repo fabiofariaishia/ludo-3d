@@ -70,6 +70,7 @@ async function iniciar(): Promise<void> {
         outro: ['Menu', sairParaMenu],
         embaixo: true,
       }),
+    !retomada && estado.lancamentos === 0,
   );
 
   const gestos = new Gestos();

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import type { Efeitos } from '../../src/efeitos/tipos';
 import { criarPartida } from '../../src/engine/motor';
 import type { EstadoJogo, Evento, Jogada } from '../../src/engine/tipos';
 import { Partida } from '../../src/partida/partida';
@@ -44,7 +45,10 @@ it('a condução da partida segue o oráculo para pessoas e robôs', { timeout: 
             expect(j.map((x) => x.peao)).toEqual(legais);
             queueMicrotask(() => partida.tocar(0, 0));
           },
-          jogadaNoPonto: (_x: number, _y: number, _c: string, j: Jogada[]) => j[Math.floor(r() * j.length)],
+          escolherNoPonto: (_x: number, _y: number, _c: string, j: Jogada[]) => ({ jogada: j[Math.floor(r() * j.length)]! }),
+          duracaoDoDado: 850,
+          comemorar: async (cor: string) => expect(cor).toBe(CORES[o.vencedor!]),
+          vistaPadrao: async () => {},
           tocouNoDado: () => true,
           apagarDestaques: () => {},
           animarJogada: async (eventos: Evento[], estado: EstadoJogo) => {
@@ -70,8 +74,9 @@ it('a condução da partida segue o oráculo para pessoas e robôs', { timeout: 
             if (t.includes('sem jogada')) expect(t.includes('lança de novo')).toBe(dado === 6);
           },
         };
+        const efeitos = { evento: () => {}, passo: () => {}, toque: () => {}, suaVez: () => {} };
         const estado = criarPartida(mesa.map((i) => CORES[i]!), { modo, ...opcoes }, n * 31);
-        const partida: Partida = new Partida(estado, gente, cena as unknown as Cena, hud as unknown as Hud, (v) => (venceu = v.cor));
+        const partida: Partida = new Partida(estado, gente, cena as unknown as Cena, hud as unknown as Hud, efeitos as unknown as Efeitos, () => {}, (v) => (venceu = v.cor));
         await partida.jogar();
         expect(venceu).toBe(CORES[o.vencedor!]);
       }
