@@ -21,3 +21,7 @@ Registradas em 29/12/2026, na conversa inicial.
 
 - Grade 15 x 15, pista de 52 casas, saídas em 0, 13, 26 e 39; estrelas 8 casas depois de cada saída.
 - Progresso do peão: -1 = base; 0 a 50 = pista; 51 a 55 = reta final; 56 = centro.
+
+## Convidados
+
+- O nome do convidado pode ser digitado em Nova partida, sem cadastro (até 14 caracteres). Vazio continua "Convidado". Pedido do usuário em 29/12/2026.
