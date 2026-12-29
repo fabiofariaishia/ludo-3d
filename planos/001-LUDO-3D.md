@@ -7,7 +7,7 @@
 | Nº de ondas | 10 (as ondas 1, 5, 6, 7 e 8 podem começar juntas) |
 | Alteração de schema | nenhuma; os formatos em `localStorage` não mudam |
 | Confiança geral | alta, com pendências separadas no fim |
-| Status | APROVADO |
+| Status | IMPLEMENTANDO |
 
 - **Arquivo:** `./planos/001-LUDO-3D.md`
 - **Reescrito em:** 29/12/2026
@@ -1361,7 +1361,8 @@ flowchart LR
     O9 --> O10["10 Tablet e 1.0"]
 ```
 
-### Onda 1 — Base — Estado: pendente · Confiança: alta
+### Onda 1 — Base — Estado: em execução · Confiança: alta
+- **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda1-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda1-t1.basetree`
 - **Objetivo:** dependência, cor e contrato da plataforma prontos.
 - **Arquivos:** `package.json`, `package-lock.json`, `.gitignore`, `src/shared/tokens.css`, `src/plataforma/aparelho.ts`, `tests/plataforma/aparelho.test.ts`, `android/app/capacitor.build.gradle`, `android/capacitor.settings.gradle`.
 - **Passos:** Itens 1 a 4.
@@ -1397,7 +1398,8 @@ flowchart LR
 - **Depende de:** 1. **Paralelizável com:** 2, 3 e 5 a 8.
 - **Precisa de servidor/infra:** Vite local e Chrome. **Worktree viável:** sim.
 
-### Onda 5 — Música — Estado: pendente · Confiança: alta
+### Onda 5 — Música — Estado: em execução · Confiança: alta
+- **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda5-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda5-t1.basetree`
 - **Objetivo:** menos tempo com duas faixas na memória.
 - **Arquivos:** `src/musica/tocador.ts`, `tests/musica/tocador.test.ts`.
 - **Passos:** Item 14b.
@@ -1406,7 +1408,8 @@ flowchart LR
 - **Depende de:** nenhuma. **Paralelizável com:** 1 a 4 e 6 a 8.
 - **Precisa de servidor/infra:** não. **Worktree viável:** sim.
 
-### Onda 6 — Android nativo — Estado: pendente · Confiança: alta
+### Onda 6 — Android nativo — Estado: em execução · Confiança: alta
+- **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda6-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda6-t1.basetree`
 - **Objetivo:** ícone, abertura e release assinável.
 - **Arquivos:** `android/app/build.gradle`, `android/app/src/main/**`, `recursos/**`, `scripts/gerar-icones.mjs`, `docs/loja/icone-512.png`.
 - **Passos:** Itens 14c e 15. Não editar nem incluir no commit os Gradle gerados pelo `cap sync`.
@@ -1415,7 +1418,8 @@ flowchart LR
 - **Depende de:** nenhuma. **Paralelizável com:** 1 a 5, 7 e 8.
 - **Precisa de servidor/infra:** Gradle, na fila. **Worktree viável:** sim.
 
-### Onda 7 — CI e E2E — Estado: pendente · Confiança: alta no desenho
+### Onda 7 — CI e E2E — Estado: em execução · Confiança: alta no desenho
+- **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda7-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda7-t1.basetree`
 - **Objetivo:** verificação automática do jogo e do APK.
 - **Arquivos:** `.github/**`, `scripts/verificar-apk.mjs`, `tests/e2e/**`.
 - **Passos:** Item 16.
@@ -1424,7 +1428,8 @@ flowchart LR
 - **Depende de:** nenhuma para começar; o cenário 4 só é conferido depois do commit do botão voltar. **Paralelizável com:** 1 a 6 e 8.
 - **Precisa de servidor/infra:** Vite local, Chrome e um APK. **Worktree viável:** sim.
 
-### Onda 8 — Loja e manual — Estado: pendente · Confiança: alta
+### Onda 8 — Loja e manual — Estado: em execução · Confiança: alta
+- **Faixa:** paralela · **Tentativa:** 1 · **Worktree:** `.claude/worktrees/onda8-t1` · **Basetree:** `planos/001-LUDO-3D/estado/onda8-t1.basetree`
 - **Objetivo:** textos, roteiro e script de imagens prontos.
 - **Arquivos:** `docs/loja/**` (exceto `icone-512.png`), `docs/manual.md`, `scripts/capturas-loja.mjs`.
 - **Passos:** Item 17.
