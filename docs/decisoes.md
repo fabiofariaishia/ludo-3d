@@ -21,3 +21,22 @@ Registradas em 29/12/2026, na conversa inicial.
 
 - Grade 15 x 15, pista de 52 casas, saídas em 0, 13, 26 e 39; estrelas 8 casas depois de cada saída.
 - Progresso do peão: -1 = base; 0 a 50 = pista; 51 a 55 = reta final; 56 = centro.
+
+## Convidados
+
+- O nome do convidado pode ser digitado em Nova partida, sem cadastro (até 14 caracteres). Vazio continua "Convidado". Pedido do usuário em 29/12/2026.
+- O nome digitado direto é o caminho principal para as pessoas. O cadastro de jogadores fica como está e será revisto depois (usuário, 29/12/2026).
+
+## Vista do tabuleiro
+
+- Zoom por pinça e volta à vista padrão (botão e toque duplo), para escolher peões encostados ou na mesma casa. Pedido do usuário em 29/12/2026.
+
+## Detalhes de regra (auditoria de 29/12/2026)
+
+Aprovados pelo usuário em 29/12/2026.
+
+- **Bloqueio:** vale só contra adversários, inclusive em casa segura e na saída. O dono passa pelo próprio par e pode juntar 3 ou 4 peões.
+- **6 com captura ou chegada (bônus):** um único lançamento extra, e a contagem de 6 continua.
+- **Quem começa:** sorteado a cada partida (decisão do usuário em 29/12/2026).
+- **Dois jogadores em cores vizinhas:** quem está 13 casas atrás vence cerca de 55%. A tela sugere cantos opostos.
+- **Uma só jogada possível:** o peão anda sozinho.

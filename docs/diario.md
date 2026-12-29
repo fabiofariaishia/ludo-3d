@@ -16,3 +16,17 @@
 - Planner completando os before do plano; depois, verificação pelo checker.
 - Regra do usuário: comandos lentos divididos em partes simultâneas, sem cortar verificações; scripts de medição em cerca de 1 minuto quando der resultado confiável.
 - Pedido do usuário: sons e animações do tabuleiro 3D logo após os testes do piloto, sem esperar o resto do plano. Sons em construção em `../jogo_ludo-efeitos` (branch `efeitos`, só `src/efeitos` e `tests/efeitos`); a ligação na partida e as animações extras vêm depois dos testes no tablet.
+- Em ajuste em `../jogo_ludo-telas`: nome digitável para convidados e espaço para o botão "Começar partida".
+- Sons prontos e juntados (`src/efeitos`); falta ligar na partida e o usuário ouvir. Demonstração em `/src/efeitos/demo.html`.
+- Plano 001 completo com before real; em verificação pelo checker.
+- APK de depuração gerado e instalado no Redmi Pad 2; medição em andamento. Onda 0 (sons e animações ligados) em `../jogo_ludo-efeitos`.
+- Onda 0 inclui também salvar e retomar a partida (pedido do usuário). Auditoria das regras em `../jogo_ludo-regras` (branch `regras`): oráculo independente contra o motor.
+- Cuidado: `npm ci` falha com EPERM se o Vite estiver aberto na mesma pasta; parar o servidor antes.
+- Zoom por pinça e "Vista padrão" incluídos na Onda 0 (`../jogo_ludo-efeitos`), a pedido do usuário.
+- Nome digitado direto no cartão das pessoas juntado no `main` (125 testes). Em ajuste em `../jogo_ludo-telas`: lembrar a última montagem da partida.
+- Checker devolveu o plano com 13 correções de coerência. Ordem: juntar Onda 0, última montagem, piloto e auditoria das regras; depois o planner aplica as correções e o checker reconfere só elas.
+- Tela cheia: o piloto escondeu as barras do sistema na partida. Adotado, por ser um jogo; mostrar ao usuário no tablet para confirmar.
+- Última montagem da partida lembrada (`ludo3d.montagem`), juntada no `main`.
+- Simulação de partidas dividida por modo e combinação (mesmas 480 partidas): antes, um teste só chegava perto do limite de 5 s e falhou com a máquina ocupada.
+- Auditoria das regras concluída, sem erro de lógica: 8.448 partidas e 700 mil estados iguais ao oráculo independente (`tests/regras`, em partes simultâneas). Dois textos de Nova partida corrigidos.
+- Quem começa passa a ser sorteado (`sortearPrimeiro`, no motor). Falta ligar em `src/partida/main.ts`, que está com a Onda 0.
