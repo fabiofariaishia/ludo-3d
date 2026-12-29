@@ -9,3 +9,5 @@
 - Planner terminou: rascunho em `planos/001-LUDO-3D.md` (11 ondas; da 2 à 9 em paralelo). Os before dependem da junção.
 - Capacitor fixado na linha 8 (8.7.2), porque o CLI 9 exige Node 24. `keystore.properties` já está no `.gitignore`.
 - Decisões abertas para o usuário: cópia da chave de assinatura, público-alvo e dados da página de privacidade.
+- Telas prontas e juntadas no `main` (23 testes). Em ajuste: corte do tabuleiro no início, acentos em texto pequeno e posição das estrelas. Imagens em `docs/telas/`.
+- Posição das cores com a câmera padrão: vermelho em cima à esquerda, verde em cima à direita, amarelo embaixo à direita, azul embaixo à esquerda.
