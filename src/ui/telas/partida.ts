@@ -1,6 +1,7 @@
 import { CORES, urlDaPartida, type Cor, type Modo, type Nivel } from '../../shared/config';
+import { lerPartida } from '../../shared/retomada';
 import { interruptor, segmentos } from '../componentes/controles';
-import { abrirDialogo } from '../componentes/dialogo';
+import { abrirDialogo, confirmar } from '../componentes/dialogo';
 import { MAX_NOME } from '../armazenamento';
 import { guardarMontagem, jogadoresSalvos, montagemSalva, type Tela } from '../contexto';
 import { NOME_COR, SIMBOLO_COR } from '../cores';
@@ -45,8 +46,12 @@ export function telaPartida(): Tela {
   function iniciar(): void {
     const montagem = montarConfig(r, jogadores);
     if (!montagem.ok) return;
-    guardarMontagem(r);
-    window.location.href = urlDaPartida(montagem.config);
+    const abrir = () => {
+      guardarMontagem(r);
+      window.location.href = urlDaPartida(montagem.config);
+    };
+    if (lerPartida()) confirmar('Começar outra partida?', 'A partida salva será substituída.', 'Começar', abrir);
+    else abrir();
   }
 
   function mudar(assentos: Rascunho['assentos']): void {
