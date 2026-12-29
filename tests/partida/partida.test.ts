@@ -11,7 +11,7 @@ const participantes: Participante[] = [
 ];
 
 /** Joga uma partida inteira com cena, HUD e efeitos falsos, registrando a ordem das chamadas. */
-async function partidaInteira(semente: number) {
+async function partidaInteira(semente: number, quem = participantes, ambiguas = 0) {
   const log: string[] = [];
   const salvos: EstadoJogo[] = [];
   let partida: Partida;
@@ -30,8 +30,13 @@ async function partidaInteira(semente: number) {
       queueMicrotask(() => partida.tocar(0, 0));
     },
     apagarDestaques: () => {},
-    vistaPadrao: () => {},
-    jogadaNoPonto: () => escolhida,
+    vistaPadrao: async () => void log.push('vista padrão'),
+    escolherNoPonto: () => {
+      if (ambiguas-- <= 0) return { jogada: escolhida };
+      queueMicrotask(() => log.push(`toque devolveu ${partida.tocar(0, 0)}`));
+      return { ambiguo: [escolhida, escolhida] };
+    },
+    aproximar: () => void log.push('aproxima'),
     tocouNoDado: () => true,
   };
   let escolhida: Jogada;
@@ -55,7 +60,7 @@ async function partidaInteira(semente: number) {
   let vencedor = '';
   partida = new Partida(
     estado,
-    participantes,
+    quem,
     cena as never,
     hud as never,
     efeitos as never,
@@ -123,5 +128,29 @@ describe('Partida: sons, salvamento e ordem', () => {
       });
     }
     expect(achou).toBeGreaterThan(0);
+  });
+});
+
+describe('Partida: zoom', () => {
+  it('toque ambíguo aproxima, não move e pede outro toque', async () => {
+    const { log, vencedor } = await partidaInteira(3, participantes, 1);
+    const i = log.indexOf('aproxima');
+    expect(i).toBeGreaterThan(-1);
+    expect(log[i + 1]).toBe('msg Peões muito juntos: toque de novo no que quer mover');
+    expect(log[i + 2]).toBe('toque devolveu true');
+    expect(log[i + 3]).toBe('salvar');
+    expect(vencedor).not.toBe('');
+  });
+
+  it('com uma só pessoa o zoom é preservado entre as jogadas', async () => {
+    const { log } = await partidaInteira(3);
+    expect(log).not.toContain('vista padrão');
+  });
+
+  it('quando a vez passa a outra pessoa, a vista volta ao padrão', async () => {
+    const duas = participantes.map((p) => ({ ...p, tipo: 'humano' as const }));
+    const { log } = await partidaInteira(3, duas);
+    expect(log.filter((l) => l === 'vista padrão').length).toBeGreaterThan(5);
+    expect(log.indexOf('vista padrão')).toBeGreaterThan(log.indexOf('salvar'));
   });
 });

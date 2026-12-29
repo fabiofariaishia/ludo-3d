@@ -1,5 +1,7 @@
 /** Câmera que enquadra o tabuleiro na área livre da tela e orbita com limites. */
 import { PerspectiveCamera, Vector3 } from 'three';
+import * as Vistas from './vista';
+import type { Ponto, Vista } from './vista';
 
 export interface Area {
   x: number;
@@ -24,8 +26,12 @@ export class CameraDoJogo {
   private largura = 1;
   private altura = 1;
   private area: Area = { x: 0, y: 0, largura: 1, altura: 1 };
+  /** Canto do enquadramento padrão, antes do zoom. */
+  private origem = { x: 0, y: 0 };
+  private vista: Vista = { ...Vistas.VISTA_PADRAO };
 
   ajustar(largura: number, altura: number, area: Area): void {
+    if (this.largura > 1) this.vista = Vistas.redimensionar(this.vista, this.tela, { largura, altura });
     this.largura = largura;
     this.altura = altura;
     this.area = area;
@@ -39,8 +45,73 @@ export class CameraDoJogo {
   }
 
   private inclinacaoAtual(): number {
-    // em pé a vista é mais de cima, para o tabuleiro aproveitar a largura
-    return this.inclinacao ?? (this.area.altura >= this.area.largura ? 0.34 : 0.62);
+    return this.inclinacao ?? this.inclinacaoPadrao();
+  }
+
+  /** Em pé a vista é mais de cima, para o tabuleiro aproveitar a largura. */
+  private inclinacaoPadrao(): number {
+    return this.area.altura >= this.area.largura ? 0.34 : 0.62;
+  }
+
+  private get tela() {
+    return { largura: this.largura, altura: this.altura };
+  }
+
+  get zoom(): number {
+    return this.vista.zoom;
+  }
+
+  /** A vista foi mexida (zoom, deslocamento ou giro). */
+  get alterada(): boolean {
+    return this.vista.zoom > 1.001 || this.giro !== 0 || this.inclinacao !== null;
+  }
+
+  /** Pinça ou roda: o conteúdo acompanha (dx, dy) e amplia em torno de `foco`. */
+  pincar(foco: Ponto, fator: number, dx: number, dy: number): void {
+    const movida = Vistas.deslocar(this.vista, dx, dy, this.tela);
+    this.vista = Vistas.ampliar(movida, fator, foco, this.tela);
+    this.aplicarVista();
+  }
+
+  /** Devolve a transição até a vista que separa `pontos`, para `k` de 0 a 1. */
+  transicaoAte(pontos: Ponto[]): (k: number) => void {
+    const de = this.vista;
+    const para = Vistas.aproximar(de, pontos, this.tela);
+    return (k) => {
+      this.vista = Vistas.interpolar(de, para, k);
+      this.aplicarVista();
+    };
+  }
+
+  /** Transição de volta ao enquadramento padrão. */
+  transicaoAoPadrao(): (k: number) => void {
+    const de = this.vista;
+    const giro = this.giro;
+    const inclinacao = this.inclinacaoAtual();
+    return (k) => {
+      this.vista = Vistas.interpolar(de, Vistas.VISTA_PADRAO, k);
+      this.giro = giro * (1 - k);
+      this.inclinacao = k < 1 ? inclinacao + (this.inclinacaoPadrao() - inclinacao) * k : null;
+      this.enquadrar();
+    };
+  }
+
+  /** O ponto da tela está na área que a HUD deixa livre? */
+  naAreaLivre(p: Ponto): boolean {
+    return Vistas.visivel({ x: p.x - this.area.x, y: p.y - this.area.y }, this.area);
+  }
+
+  private aplicarVista(): void {
+    const { zoom, x, y } = this.vista;
+    this.camera.setViewOffset(
+      this.largura,
+      this.altura,
+      this.origem.x + x,
+      this.origem.y + y,
+      this.largura / zoom,
+      this.altura / zoom,
+    );
+    this.camera.updateProjectionMatrix();
   }
 
   private enquadrar(): void {
@@ -74,14 +145,10 @@ export class CameraDoJogo {
       else perto = meio;
     }
     const l = limites(longe);
-    camera.setViewOffset(
-      this.largura,
-      this.altura,
-      (l.minX + l.maxX) / 2 - (area.x + area.largura / 2),
-      (l.minY + l.maxY) / 2 - (area.y + area.altura / 2),
-      this.largura,
-      this.altura,
-    );
-    camera.updateProjectionMatrix();
+    this.origem = {
+      x: (l.minX + l.maxX) / 2 - (area.x + area.largura / 2),
+      y: (l.minY + l.maxY) / 2 - (area.y + area.altura / 2),
+    };
+    this.aplicarVista();
   }
 }

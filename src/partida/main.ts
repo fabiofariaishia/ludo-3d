@@ -8,6 +8,7 @@ import { ajustesSalvos } from '../ui/contexto';
 import { abrirPartida } from './abertura';
 import { aplicarAjustes } from './ajustes';
 import { pausarAoOcultar } from './atividade';
+import { Gestos, ToqueDuplo } from './gestos';
 import { Hud } from './hud';
 import { Partida } from './partida';
 
@@ -43,6 +44,7 @@ async function iniciar(): Promise<void> {
     cena.redimensionar(largura, altura, hud.areaLivre(largura, altura));
   };
   hud.mensagem(' ');
+  cena.aoMudarVista = () => (hud.botaoVista.hidden = !cena.vistaAlterada);
   ajustar();
   window.addEventListener('resize', ajustar);
 
@@ -69,7 +71,12 @@ async function iniciar(): Promise<void> {
       }),
   );
 
-  hud.botaoDado.addEventListener('click', () => partida.lancar());
+  const gestos = new Gestos();
+  const toqueDuplo = new ToqueDuplo();
+  hud.botaoDado.addEventListener('click', () => {
+    if (!gestos.bloqueado(performance.now())) partida.lancar();
+  });
+  hud.botaoVista.addEventListener('click', comToque(() => void cena.vistaPadrao()));
   hud.botaoSair.addEventListener(
     'click',
     comToque(() =>
@@ -82,29 +89,38 @@ async function iniciar(): Promise<void> {
     ),
   );
 
-  // arrastar gira a câmera; toque curto joga
-  let toque: { id: number; x: number; y: number; arrastando: boolean } | null = null;
+  // um dedo gira a câmera ou toca; dois aproximam e deslocam
   canvas.addEventListener('pointerdown', (e) => {
-    if (toque) return;
-    toque = { id: e.pointerId, x: e.clientX, y: e.clientY, arrastando: false };
+    if (e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
+    gestos.pressionar(e.pointerId, e.clientX, e.clientY, performance.now());
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (toque?.id !== e.pointerId) return;
-    const dx = e.clientX - toque.x;
-    const dy = e.clientY - toque.y;
-    if (!toque.arrastando && Math.hypot(dx, dy) < 10) return;
-    toque.arrastando = true;
-    cena.orbitar(dx, dy);
-    toque.x = e.clientX;
-    toque.y = e.clientY;
+    const g = gestos.mover(e.pointerId, e.clientX, e.clientY);
+    if (g?.tipo === 'girar') cena.orbitar(g.dx, g.dy);
+    else if (g?.tipo === 'pinca') cena.pincar(g.foco, g.fator, g.dx, g.dy);
   });
   canvas.addEventListener('pointerup', (e) => {
-    if (toque?.id !== e.pointerId) return;
-    if (!toque.arrastando) partida.tocar(e.clientX, e.clientY);
-    toque = null;
+    const agora = performance.now();
+    const g = gestos.soltar(e.pointerId, agora);
+    if (g?.tipo !== 'toque') return;
+    // o toque age na hora; o segundo toque à toa devolve a vista padrão
+    if (toqueDuplo.registrar(g.x, g.y, agora, partida.tocar(g.x, g.y))) void cena.vistaPadrao();
   });
-  canvas.addEventListener('pointercancel', () => (toque = null));
+  const largar = (e: PointerEvent) => gestos.cancelar(e.pointerId, performance.now());
+  canvas.addEventListener('pointercancel', largar);
+  canvas.addEventListener('lostpointercapture', largar);
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      cena.pincar({ x: e.clientX, y: e.clientY }, Math.exp(-e.deltaY * 0.0015), 0, 0);
+    },
+    { passive: false },
+  );
+
+  // só em desenvolvimento: para os testes no navegador acharem os peões na tela
+  if (import.meta.env.DEV) Object.assign(window, { __ludo: { cena, partida } });
 
   void partida.jogar();
 }

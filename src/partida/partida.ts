@@ -11,6 +11,7 @@ export class Partida {
   private esperandoDado: (() => void) | null = null;
   private esperandoPeao: { jogadas: Jogada[]; escolher: (peao: number) => void } | null = null;
   private corDaVez: Participante['cor'] | null = null;
+  private ultimaPessoa: Participante['cor'] | null = null;
 
   constructor(
     private estado: EstadoJogo,
@@ -27,15 +28,24 @@ export class Partida {
     return this.participantes.find((p) => p.cor === cor)!;
   }
 
-  /** Toque curto no canvas: no dado ou em um peão jogável. */
-  tocar(x: number, y: number): void {
+  /** Toque curto no canvas: no dado ou em um peão jogável. Devolve se o toque fez algo. */
+  tocar(x: number, y: number): boolean {
     if (this.esperandoDado) {
-      if (this.cena.tocouNoDado(x, y)) this.lancar();
-    } else if (this.esperandoPeao) {
-      const { jogadas, escolher } = this.esperandoPeao;
-      const jogada = this.cena.jogadaNoPonto(x, y, this.participante().cor, jogadas);
-      if (jogada) escolher(jogada.peao);
+      if (!this.cena.tocouNoDado(x, y)) return false;
+      this.lancar();
+      return true;
     }
+    if (!this.esperandoPeao) return false;
+    const { jogadas, escolher } = this.esperandoPeao;
+    const escolha = this.cena.escolherNoPonto(x, y, this.participante().cor, jogadas);
+    if (!escolha) return false;
+    if ('jogada' in escolha) escolher(escolha.jogada.peao);
+    else {
+      // não adivinha: aproxima e pede outro toque
+      this.cena.aproximar(escolha.pontos);
+      this.hud.mensagem('Peões muito juntos: toque de novo no que quer mover');
+    }
+    return true;
   }
 
   lancar(): void {
@@ -53,6 +63,11 @@ export class Partida {
       await this.cena.levarDado(vez.cor);
       if (vez.cor !== this.corDaVez && vez.tipo === 'humano') this.efeitos.suaVez();
       this.corDaVez = vez.cor;
+      if (vez.tipo === 'humano' && vez.cor !== this.ultimaPessoa) {
+        // o zoom é de quem estava jogando: outra pessoa começa com a vista inteira
+        if (this.ultimaPessoa) await this.cena.vistaPadrao();
+        this.ultimaPessoa = vez.cor;
+      }
       if (this.estado.fase === 'rolar') await this.rolar(vez);
       else await this.mover(vez);
     }

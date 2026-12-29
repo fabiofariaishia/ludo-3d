@@ -26,6 +26,8 @@ import { ALTURA_DO_PEAO, Destaques, Peoes } from './pecas';
 import { FATOR_VELOCIDADE, Relogio } from './ritmo';
 import { encenarJogada, type Aviso } from './roteiro';
 import { ALTURA_BASE, ALTURA_CASA, criarTabuleiro } from './tabuleiro3d';
+import { escolherNoToque, type Escolha } from './toque';
+import type { Ponto } from './vista';
 
 const PIXELS_MAXIMOS = 2_600_000;
 const CIMA = new Vector3(0, 1, 0);
@@ -50,6 +52,10 @@ export class Cena {
   private contorno = criarContorno();
   private reduzido = false;
   private tremor = 0;
+  /** Muda a cada gesto, para uma transição de vista em andamento desistir. */
+  private vezDaVista = 0;
+  /** A vista mudou (zoom, deslocamento ou giro): a HUD mostra ou esconde o botão. */
+  aoMudarVista: () => void = () => {};
   private quadro = 0;
   private anterior = 0;
   private ultimoDesenho = 0;
@@ -103,13 +109,63 @@ export class Cena {
     const limite = Math.sqrt(PIXELS_MAXIMOS / (largura * altura));
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, limite));
     this.renderer.setSize(largura, altura, false);
+    this.vezDaVista++;
     this.camera.ajustar(largura, altura, areaLivre);
     this.redesenhar();
+    this.aoMudarVista();
   }
 
   orbitar(dx: number, dy: number): void {
+    this.vezDaVista++;
     this.camera.orbitar(dx, dy);
     this.redesenhar();
+    this.aoMudarVista();
+  }
+
+  /** Pinça ou roda do mouse, com `foco` em px da página. */
+  pincar(foco: Ponto, fator: number, dx: number, dy: number): void {
+    this.vezDaVista++;
+    this.camera.pincar(this.local(foco.x, foco.y), fator, dx, dy);
+    this.redesenhar();
+    this.aoMudarVista();
+  }
+
+  get vistaAlterada(): boolean {
+    return this.camera.alterada;
+  }
+
+  /** Volta ao enquadramento padrão, com animação curta (direto ao reduzir movimento). */
+  vistaPadrao(): Promise<void> {
+    if (!this.camera.alterada) return Promise.resolve();
+    return this.transitar(this.camera.transicaoAoPadrao());
+  }
+
+  /** Aproxima a vista de pontos da tela (os de `escolherNoPonto`) que ficaram juntos demais. */
+  aproximar(pontos: Ponto[]): void {
+    void this.transitar(this.camera.transicaoAte(pontos));
+  }
+
+  private transitar(quadro: (k: number) => void): Promise<void> {
+    const minha = ++this.vezDaVista;
+    const passo = (k: number) => {
+      if (minha !== this.vezDaVista) return;
+      quadro(k);
+      this.aoMudarVista();
+    };
+    if (this.reduzido) {
+      passo(1);
+      this.redesenhar();
+      return Promise.resolve();
+    }
+    return this.animar(220, (t) => passo(suave(t)));
+  }
+
+  /** Com zoom, a ação não pode acontecer fora da vista. */
+  private garantirNaVista(pontos: Vector3[]): Promise<void> {
+    if (this.camera.zoom <= 1.001 || pontos.every((p) => this.camera.naAreaLivre(this.naTela(p)))) {
+      return Promise.resolve();
+    }
+    return this.vistaPadrao();
   }
 
   redesenhar(): void {
@@ -242,6 +298,16 @@ export class Cena {
 
   /** Anima um movimento, avisando o som de cada momento. */
   async animarJogada(eventos: Evento[], estado: EstadoJogo, aviso: Aviso): Promise<void> {
+    await this.garantirNaVista(
+      eventos.flatMap((e) => {
+        const chao = (cor: Cor, progresso: number, peao: number) => {
+          const l = lugarDoPeao(cor, progresso, peao);
+          return new Vector3(l.x, alturaDe(progresso), l.z);
+        };
+        if (e.tipo === 'moveu') return [this.visual(e.cor, e.peao).posicao, ...e.caminho.map((p) => chao(e.cor, p, e.peao))];
+        return e.tipo === 'capturou' ? [chao(e.vitima, BASE, e.peao)] : [];
+      }),
+    );
     await encenarJogada(
       eventos,
       {
@@ -310,6 +376,7 @@ export class Cena {
     const inicio = this.dado.position.clone();
     const destino = this.posicaoDoDado(cor);
     this.contorno.apontar(cor);
+    await this.garantirNaVista([destino]);
     await this.animar(320, (t) => {
       this.contorno.avancar(suave(t), !this.reduzido);
       this.dado.position.lerpVectors(inicio, destino, suave(t));
@@ -319,6 +386,7 @@ export class Cena {
 
   /** Rola o dado e para exatamente na face que o motor sorteou. */
   async rolarDado(valor: number): Promise<void> {
+    await this.garantirNaVista([this.dado.position]);
     // o giro final e o eixo são só visuais: o valor já está decidido
     const alvo = quaternionDaFace(valor).premultiply(
       new Quaternion().setFromAxisAngle(CIMA, (Math.random() - 0.5) * 0.9),
@@ -392,26 +460,23 @@ export class Cena {
     return Math.abs(this.naTela(new Vector3(0.5, 0, 0)).x - this.naTela(new Vector3(-0.5, 0, 0)).x);
   }
 
-  /** Jogada cujo peão (ou destino) está mais perto do toque. */
-  jogadaNoPonto(x: number, y: number, cor: Cor, jogadas: Jogada[]): Jogada | null {
+  private local(x: number, y: number): Ponto {
     const retangulo = this.canvas.getBoundingClientRect();
-    const raio = Math.max(32, this.casaEmPixels() * 1.1);
-    let melhor: Jogada | null = null;
-    let menor = raio;
-    for (const jogada of jogadas) {
-      const v = this.peoes.visuais[this.indice(cor, jogada.peao)]!;
+    return { x: x - retangulo.left, y: y - retangulo.top };
+  }
+
+  /** A jogada que o toque quis dizer, medida no peão como está desenhado agora. */
+  escolherNoPonto(x: number, y: number, cor: Cor, jogadas: Jogada[]): Escolha {
+    const alvos = jogadas.map((jogada) => {
+      const v = this.visual(cor, jogada.peao);
       const destino = lugarDoPeao(cor, jogada.para, jogada.peao);
-      const pontos = [
-        v.posicao.clone().setY(v.posicao.y + (ALTURA_DO_PEAO / 2) * v.escala),
-        new Vector3(destino.x, alturaDe(jogada.para), destino.z),
-      ];
-      for (const ponto of pontos) {
-        const t = this.naTela(ponto);
-        const distancia = Math.hypot(t.x - (x - retangulo.left), t.y - (y - retangulo.top));
-        if (distancia < menor) [melhor, menor] = [jogada, distancia];
-      }
-    }
-    return melhor;
+      return {
+        jogada,
+        peao: this.naTela(v.posicao.clone().setY(v.posicao.y + ALTURA_DO_PEAO * 0.55 * v.escala)),
+        destino: this.naTela(new Vector3(destino.x, alturaDe(jogada.para), destino.z)),
+      };
+    });
+    return escolherNoToque(this.local(x, y), alvos, Math.max(32, this.casaEmPixels() * 1.1));
   }
 
   tocouNoDado(x: number, y: number): boolean {

@@ -216,6 +216,22 @@ button {
   font-size: 20px;
 }
 
+#vista {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  min-height: var(--toque-min);
+  max-width: 130px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 30%);
+}
+
 /* Deitado: jogadores à esquerda, controle à direita. */
 @media (orientation: landscape) {
   #hud {

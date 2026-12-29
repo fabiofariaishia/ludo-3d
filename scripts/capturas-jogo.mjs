@@ -35,7 +35,7 @@ const servidor = await createServer({
   logLevel: 'warn',
   // só a partida: index.html é de outra frente
   optimizeDeps: { entries: ['jogo.html'] },
-  server: { port: 5199, host: '127.0.0.1' },
+  server: { port: 0, host: '127.0.0.1' },
 });
 await servidor.listen();
 const endereco = `${servidor.resolvedUrls.local[0]}jogo.html?config=${encodeURIComponent(JSON.stringify(config))}`;
